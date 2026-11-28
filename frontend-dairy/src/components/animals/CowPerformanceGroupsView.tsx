@@ -134,8 +134,8 @@ export function CowPerformanceGroupsView({
 
   const GROUPS: { id: string; label: string; count: number; colorClass: string }[] = [
     { id: "All", label: "All Animals", count: summary.totalHerd, colorClass: "text-slate-700 bg-slate-100 dark:bg-slate-800 dark:text-slate-200" },
-    { id: "A", label: "Group A (≥" + thresholds.aMin + "L)", count: summary.aCount, colorClass: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300" },
-    { id: "B", label: "Group B (" + thresholds.bMin + "–" + thresholds.aMin + "L)", count: summary.bCount, colorClass: "text-teal-700 bg-teal-50 dark:bg-teal-950/40 dark:text-teal-300" },
+    { id: "A", label: "Group A (≥" + thresholds.aMin + "L)", count: summary.aCount, colorClass: "text-[#C77C12] bg-[#FFF0D7] dark:bg-emerald-950/40 dark:text-emerald-300" },
+    { id: "B", label: "Group B (" + thresholds.bMin + "–" + thresholds.aMin + "L)", count: summary.bCount, colorClass: "text-[#C77C12] bg-teal-50 dark:bg-teal-950/40 dark:text-teal-300" },
     { id: "C", label: "Group C (" + thresholds.cMin + "–" + thresholds.bMin + "L)", count: summary.cCount, colorClass: "text-sky-700 bg-sky-50 dark:bg-sky-950/40 dark:text-sky-300" },
     { id: "D", label: "Group D (" + thresholds.dMin + "–" + thresholds.cMin + "L)", count: summary.dCount, colorClass: "text-amber-700 bg-amber-50 dark:bg-amber-950/40 dark:text-amber-300" },
     { id: "E", label: "Group E (" + thresholds.eMin + "–" + thresholds.dMin + "L)", count: summary.eCount, colorClass: "text-orange-700 bg-orange-50 dark:bg-orange-950/40 dark:text-orange-300" },
@@ -149,7 +149,7 @@ export function CowPerformanceGroupsView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="grid size-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+            <span className="grid size-9 place-items-center rounded-xl bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300">
               <Award className="size-5" />
             </span>
             <h1 className="text-xl sm:text-2xl font-extrabold text-foreground">
@@ -171,7 +171,7 @@ export function CowPerformanceGroupsView({
                 onClick={() => setPeriod(p)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-all ${
                   period === p
-                    ? "bg-emerald-600 text-white shadow-xs"
+                    ? "bg-[#E99A20] text-white shadow-xs"
                     : "text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -198,16 +198,16 @@ export function CowPerformanceGroupsView({
 
       {/* 2. SUMMARY CARDS BANNER (Groups A-F + Insufficient Data) */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-        <div className="farm-glass rounded-2xl p-2.5 border border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20 text-center">
-          <p className="text-[10px] uppercase font-black text-emerald-800 dark:text-emerald-300">Group A</p>
-          <p className="text-lg font-black text-emerald-700 dark:text-emerald-400">{summary.aCount}</p>
-          <span className="text-[9px] text-emerald-600 font-bold">≥ {thresholds.aMin} L/d</span>
+        <div className="farm-glass rounded-2xl p-2.5 border border-emerald-500/20 bg-[#FFF0D7]/40 dark:bg-emerald-950/20 text-center">
+          <p className="text-[10px] uppercase font-black text-[#C77C12] dark:text-emerald-300">Group A</p>
+          <p className="text-lg font-black text-[#C77C12] dark:text-emerald-400">{summary.aCount}</p>
+          <span className="text-[9px] text-[#E99A20] font-bold">≥ {thresholds.aMin} L/d</span>
         </div>
 
         <div className="farm-glass rounded-2xl p-2.5 border border-teal-500/20 bg-teal-50/40 dark:bg-teal-950/20 text-center">
-          <p className="text-[10px] uppercase font-black text-teal-800 dark:text-teal-300">Group B</p>
-          <p className="text-lg font-black text-teal-700 dark:text-teal-400">{summary.bCount}</p>
-          <span className="text-[9px] text-teal-600 font-bold">≥ {thresholds.bMin} L/d</span>
+          <p className="text-[10px] uppercase font-black text-[#C77C12] dark:text-teal-300">Group B</p>
+          <p className="text-lg font-black text-[#C77C12] dark:text-teal-400">{summary.bCount}</p>
+          <span className="text-[9px] text-[#D88B27] font-bold">≥ {thresholds.bMin} L/d</span>
         </div>
 
         <div className="farm-glass rounded-2xl p-2.5 border border-sky-500/20 bg-sky-50/40 dark:bg-sky-950/20 text-center">
@@ -246,7 +246,7 @@ export function CowPerformanceGroupsView({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
           <div>
             <h2 className="text-base font-extrabold text-foreground flex items-center gap-2">
-              <CowIcon className="size-5 text-emerald-600 dark:text-emerald-400" />
+              <CowIcon className="size-5 text-[#E99A20] dark:text-emerald-400" />
               Cow Herd Lookup (ଗାଈ ଅନୁସନ୍ଧାନ)
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -281,10 +281,10 @@ export function CowPerformanceGroupsView({
         </div>
 
         {lookupCow ? (
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50/30 dark:bg-emerald-950/20 p-3.5 space-y-3">
+          <div className="rounded-2xl border border-[#E99A20]/30 bg-[#FFF0D7]/30 dark:bg-emerald-950/20 p-3.5 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="grid size-12 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+                <div className="grid size-12 place-items-center rounded-2xl bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300">
                   <CowIcon className="size-7" />
                 </div>
                 <div>
@@ -292,7 +292,7 @@ export function CowPerformanceGroupsView({
                     <h3 className="text-base font-black text-foreground">
                       Cow #{lookupCow.tag}
                     </h3>
-                    <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[10px] font-black text-emerald-800 dark:text-emerald-300">
+                    <span className="rounded-full bg-[#FFF0D7]0/20 px-2.5 py-0.5 text-[10px] font-black text-[#C77C12] dark:text-emerald-300">
                       {lookupCow.status || "ACTIVE"}
                     </span>
                     {lookupCowEvaluation && (
@@ -311,7 +311,7 @@ export function CowPerformanceGroupsView({
                 <Button
                   size="sm"
                   onClick={() => onSelectAnimal(lookupCow)}
-                  className="rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs h-9 px-3.5 shadow-sm"
+                  className="rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold text-xs h-9 px-3.5 shadow-sm"
                 >
                   View Complete Profile
                 </Button>
@@ -441,12 +441,12 @@ export function CowPerformanceGroupsView({
             <div
               key={cow.id}
               onClick={() => onSelectAnimal(cow)}
-              className="group farm-glass rounded-2xl border border-slate-200/90 dark:border-border/80 p-3.5 transition-all hover:border-emerald-500/40 hover:shadow-md cursor-pointer space-y-3"
+              className="group farm-glass rounded-2xl border border-slate-200/90 dark:border-border/80 p-3.5 transition-all hover:border-[#E99A20]/40 hover:shadow-md cursor-pointer space-y-3"
             >
               {/* Header: Cow Number, Breed & Group Badge */}
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                  <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-[#FFF0D7]/70 text-[#C77C12] dark:text-emerald-300">
                     <CowIcon className="size-6" />
                   </div>
                   <div className="min-w-0">
@@ -489,12 +489,12 @@ export function CowPerformanceGroupsView({
                   <span className="text-[9px] uppercase font-bold text-muted-foreground">Yield Trend</span>
                   <div className="flex items-center justify-center gap-1 text-xs font-bold">
                     {evaluation.trend === "rising" && (
-                      <span className="text-emerald-600 flex items-center gap-0.5">
+                      <span className="text-[#E99A20] flex items-center gap-0.5">
                         <TrendingUp className="size-3" /> Peak
                       </span>
                     )}
                     {evaluation.trend === "steady" && (
-                      <span className="text-teal-600 flex items-center gap-0.5">
+                      <span className="text-[#D88B27] flex items-center gap-0.5">
                         <Minus className="size-3" /> Steady
                       </span>
                     )}
@@ -516,7 +516,7 @@ export function CowPerformanceGroupsView({
                   <span className="font-bold text-foreground">Basis: </span>
                   {evaluation.explanation}
                 </p>
-                <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-emerald-600 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-[#E99A20] group-hover:translate-x-0.5 transition-all" />
               </div>
             </div>
           ))}
@@ -529,7 +529,7 @@ export function CowPerformanceGroupsView({
           <div className="w-full max-w-md rounded-3xl border border-border bg-card p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between border-b border-border/60 pb-3">
               <div className="flex items-center gap-2">
-                <span className="grid size-8 place-items-center rounded-xl bg-emerald-500/15 text-emerald-700">
+                <span className="grid size-8 place-items-center rounded-xl bg-[#FFF0D7] text-[#C77C12]">
                   <Settings2 className="size-4.5" />
                 </span>
                 <div>
@@ -646,7 +646,7 @@ export function CowPerformanceGroupsView({
                 <Button
                   size="sm"
                   onClick={handleSaveThresholds}
-                  className="bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700"
+                  className="bg-[#E99A20] text-white text-xs font-bold hover:bg-[#E99A20]"
                 >
                   Apply & Save
                 </Button>

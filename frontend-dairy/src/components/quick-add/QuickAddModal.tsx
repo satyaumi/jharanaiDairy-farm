@@ -188,7 +188,7 @@ export function QuickAddModal({
       icon: CowIcon,
       isCustom: true,
       color:
-        "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/30",
+        "bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300 border-[#E99A20]/30",
     },
     {
       key: "feeding" as ActionKey,
@@ -212,7 +212,7 @@ export function QuickAddModal({
       subtitle: "Record given dose or set due date",
       icon: ShieldCheck,
       color:
-        "bg-teal-500/15 text-teal-800 dark:text-teal-300 border-teal-500/30",
+        "bg-[#FBE8CC] text-[#C77C12] dark:text-teal-300 border-teal-500/30",
     },
     {
       key: "stock" as ActionKey,
@@ -551,7 +551,7 @@ export function QuickAddModal({
                   />
                   <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-background border border-border text-xs">
                     <span className="text-muted-foreground font-semibold">Calculated Age:</span>
-                    <span className="font-black text-emerald-700 dark:text-emerald-400">
+                    <span className="font-black text-[#C77C12] dark:text-emerald-400">
                       {calculateAgeFromDob(birthDate)}
                     </span>
                   </div>
@@ -734,7 +734,7 @@ export function QuickAddModal({
                   onClick={() => setShowHistory((prev) => !prev)}
                   className="w-full flex items-center justify-between p-3 text-xs font-extrabold text-foreground hover:bg-muted/30 transition-colors"
                 >
-                  <span className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                  <span className="flex items-center gap-1.5 text-[#C77C12] dark:text-emerald-400">
                     <Sparkles className="size-3.5" />
                     + Add Animal History (Optional)
                   </span>
@@ -840,7 +840,7 @@ export function QuickAddModal({
               submittingText="Saving Animal to Herd..."
               successText="Animal Saved Successfully!"
               errorText="Save Failed · Tap to Retry"
-              className="mt-2 h-13 w-full gap-2 rounded-2xl bg-emerald-600 text-sm font-extrabold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-700"
+              className="mt-2 h-13 w-full gap-2 rounded-2xl bg-[#E99A20] text-sm font-extrabold text-white shadow-lg shadow-[#E99A20]/25 hover:bg-[#E99A20]"
               icon={<Check className="size-4 stroke-[2.5]" />}
             >
               Save Animal to Herd
@@ -1050,7 +1050,7 @@ export function QuickAddModal({
               submittingText="Saving Record..."
               successText="Record Saved!"
               errorText="Failed · Tap to Retry"
-              className="mt-3 h-14 w-full gap-2 rounded-2xl bg-emerald-600 text-base font-extrabold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-700"
+              className="mt-3 h-14 w-full gap-2 rounded-2xl bg-[#E99A20] text-base font-extrabold text-white shadow-lg shadow-[#E99A20]/25 hover:bg-[#E99A20]"
               icon={<Check className="size-5 stroke-[2.5]" />}
             >
               Save Record

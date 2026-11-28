@@ -75,7 +75,7 @@ export function FodderModuleView({
           <p className="text-[11px] font-bold uppercase text-muted-foreground">
             Growing Crops
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
+          <p className="mt-1 text-2xl font-extrabold text-[#C77C12] dark:text-emerald-400">
             8 Plots
           </p>
           <p className="mt-1 text-[10px] text-muted-foreground">Napier & Sorghum</p>
@@ -172,7 +172,7 @@ export function FodderModuleView({
                     className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                       fld.stage === "Ready soon"
                         ? "bg-amber-500/15 text-amber-800 dark:text-amber-300"
-                        : "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+                        : "bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300"
                     }`}
                   >
                     {fld.stage}

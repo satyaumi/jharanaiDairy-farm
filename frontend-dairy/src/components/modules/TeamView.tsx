@@ -441,7 +441,7 @@ export function TeamView() {
     switch (status) {
       case "ACTIVE":
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300">
+          <span className="inline-flex items-center gap-1 rounded-full bg-[#FFF0D7] px-2.5 py-0.5 text-[10px] font-extrabold text-[#C77C12] dark:text-emerald-300">
             <CheckCircle2 className="size-3" /> Active
           </span>
         );
@@ -489,7 +489,7 @@ export function TeamView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="grid size-10 place-items-center rounded-2xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 shadow-sm">
+            <span className="grid size-10 place-items-center rounded-2xl bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300 shadow-sm">
               <Users2 className="size-5" />
             </span>
             <div>
@@ -521,7 +521,7 @@ export function TeamView() {
           {canAddManagement && (
             <Button
               onClick={() => setAddMgmtOpen(true)}
-              className="h-10 gap-1.5 rounded-2xl border border-emerald-600/30 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 hover:bg-emerald-100 text-xs font-extrabold shadow-sm active:scale-95"
+              className="h-10 gap-1.5 rounded-2xl border border-[#E99A20]/30 bg-[#FFF0D7] text-[#C77C12] dark:bg-emerald-950/40 dark:text-emerald-300 hover:bg-[#FFF0D7] text-xs font-extrabold shadow-sm active:scale-95"
             >
               <Shield className="size-3.5" />
               <span>+ Add Management</span>
@@ -532,7 +532,7 @@ export function TeamView() {
           {canAddWorker && (
             <Button
               onClick={() => setAddWorkerOpen(true)}
-              className="h-10 gap-1.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/25 active:scale-95"
+              className="h-10 gap-1.5 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-extrabold shadow-md shadow-[#E99A20]/25 active:scale-95"
             >
               <Plus className="size-4" />
               <span>+ Add Worker</span>
@@ -568,7 +568,7 @@ export function TeamView() {
           </p>
           <div className="mt-1 flex items-baseline justify-between">
             <span className="text-2xl font-black text-foreground">{summary.totalMembers}</span>
-            <Users2 className="size-4 text-emerald-600 opacity-80" />
+            <Users2 className="size-4 text-[#E99A20] opacity-80" />
           </div>
           <p className="mt-0.5 text-[10px] text-muted-foreground">Across all operations</p>
         </div>
@@ -579,10 +579,10 @@ export function TeamView() {
             Management
           </p>
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-2xl font-black text-emerald-700 dark:text-emerald-400">
+            <span className="text-2xl font-black text-[#C77C12] dark:text-emerald-400">
               {summary.managementCount}
             </span>
-            <Shield className="size-4 text-emerald-600 opacity-80" />
+            <Shield className="size-4 text-[#E99A20] opacity-80" />
           </div>
           <p className="mt-0.5 text-[10px] text-muted-foreground">Supervisors & Leads</p>
         </div>
@@ -605,10 +605,10 @@ export function TeamView() {
             Active Now
           </p>
           <div className="mt-1 flex items-baseline justify-between">
-            <span className="text-2xl font-black text-emerald-700 dark:text-emerald-400">
+            <span className="text-2xl font-black text-[#C77C12] dark:text-emerald-400">
               {summary.activeCount}
             </span>
-            <UserCheck className="size-4 text-emerald-600 opacity-80" />
+            <UserCheck className="size-4 text-[#E99A20] opacity-80" />
           </div>
           <p className="mt-0.5 text-[10px] text-muted-foreground">Verified & active</p>
         </div>
@@ -637,7 +637,7 @@ export function TeamView() {
             onClick={() => setActiveTab("ALL")}
             className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition-colors ${
               activeTab === "ALL"
-                ? "bg-emerald-600 text-white shadow-sm"
+                ? "bg-[#E99A20] text-white shadow-sm"
                 : "text-muted-foreground hover:bg-background/80 hover:text-foreground"
             }`}
           >
@@ -648,7 +648,7 @@ export function TeamView() {
             onClick={() => setActiveTab("MANAGEMENT")}
             className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition-colors ${
               activeTab === "MANAGEMENT"
-                ? "bg-emerald-600 text-white shadow-sm"
+                ? "bg-[#E99A20] text-white shadow-sm"
                 : "text-muted-foreground hover:bg-background/80 hover:text-foreground"
             }`}
           >
@@ -659,7 +659,7 @@ export function TeamView() {
             onClick={() => setActiveTab("WORKERS")}
             className={`rounded-xl px-3 py-1.5 text-xs font-extrabold transition-colors ${
               activeTab === "WORKERS"
-                ? "bg-emerald-600 text-white shadow-sm"
+                ? "bg-[#E99A20] text-white shadow-sm"
                 : "text-muted-foreground hover:bg-background/80 hover:text-foreground"
             }`}
           >
@@ -686,7 +686,7 @@ export function TeamView() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter by Status"
-            className="h-10 rounded-xl border border-input bg-background/80 px-3 text-xs font-bold text-foreground focus:border-emerald-600 focus:outline-none"
+            className="h-10 rounded-xl border border-input bg-background/80 px-3 text-xs font-bold text-foreground focus:border-[#E99A20] focus:outline-none"
           >
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active Only</option>
@@ -699,7 +699,7 @@ export function TeamView() {
             value={deptFilter}
             onChange={(e) => setDeptFilter(e.target.value)}
             aria-label="Filter by Department"
-            className="h-10 rounded-xl border border-input bg-background/80 px-3 text-xs font-bold text-foreground focus:border-emerald-600 focus:outline-none"
+            className="h-10 rounded-xl border border-input bg-background/80 px-3 text-xs font-bold text-foreground focus:border-[#E99A20] focus:outline-none"
           >
             <option value="ALL">All Departments</option>
             {departments.map((d) => (
@@ -714,7 +714,7 @@ export function TeamView() {
       {/* 4. Loading State */}
       {loading ? (
         <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
-          <Loader2 className="size-8 animate-spin text-emerald-600" />
+          <Loader2 className="size-8 animate-spin text-[#E99A20]" />
           <p className="mt-3 text-xs font-semibold">Loading Jharanai Farm team data...</p>
         </div>
       ) : filteredMembers.length === 0 ? (
@@ -733,7 +733,7 @@ export function TeamView() {
             <div className="mt-4 flex justify-center gap-2">
               <Button
                 onClick={() => setAddWorkerOpen(true)}
-                className="h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                className="h-9 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-bold"
               >
                 <Plus className="size-3.5 mr-1" /> Add Worker
               </Button>
@@ -748,7 +748,7 @@ export function TeamView() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Shield className="size-4 text-emerald-600" />
+                  <Shield className="size-4 text-[#E99A20]" />
                   <h2 className="text-sm font-extrabold uppercase tracking-wider text-foreground">
                     Management Team ({managementMembers.length})
                   </h2>
@@ -766,13 +766,13 @@ export function TeamView() {
                       key={member.id}
                       className={`farm-glass-strong rounded-2xl border p-4 transition-all hover:shadow-md ${
                         isCurrent
-                          ? "border-emerald-600 ring-2 ring-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20"
+                          ? "border-[#E99A20] ring-2 ring-[#F2A928]/20 bg-[#FFF0D7]/40 dark:bg-emerald-950/20"
                           : "border-border/80"
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-emerald-600/15 font-black text-emerald-800 dark:text-emerald-300 text-sm shadow-sm">
+                          <div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-[#E99A20]/15 font-black text-[#C77C12] dark:text-emerald-300 text-sm shadow-sm">
                             {member.fullName
                               .split(" ")
                               .map((n) => n[0])
@@ -785,12 +785,12 @@ export function TeamView() {
                                 {member.fullName}
                               </p>
                               {isCurrent && (
-                                <span className="rounded-full bg-emerald-600 text-white px-2 py-0.2 text-[8px] font-extrabold shrink-0">
+                                <span className="rounded-full bg-[#E99A20] text-white px-2 py-0.2 text-[8px] font-extrabold shrink-0">
                                   You
                                 </span>
                               )}
                             </div>
-                            <p className="truncate text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+                            <p className="truncate text-xs font-semibold text-[#C77C12] dark:text-emerald-400">
                               {member.jobPosition || "Management"}
                             </p>
                           </div>
@@ -877,7 +877,7 @@ export function TeamView() {
                               className={`h-8 rounded-xl px-2 text-xs font-bold ${
                                 member.status === "ACTIVE"
                                   ? "text-destructive hover:bg-destructive/10"
-                                  : "text-emerald-600 hover:bg-emerald-500/10"
+                                  : "text-[#E99A20] hover:bg-[#FFF0D7]/70"
                               }`}
                               title={member.status === "ACTIVE" ? "Deactivate" : "Activate"}
                             >
@@ -902,7 +902,7 @@ export function TeamView() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Briefcase className="size-4 text-emerald-600" />
+                  <Briefcase className="size-4 text-[#E99A20]" />
                   <h2 className="text-sm font-extrabold uppercase tracking-wider text-foreground">
                     Farm Workers ({workerMembers.length})
                   </h2>
@@ -920,7 +920,7 @@ export function TeamView() {
                       key={member.id}
                       className={`farm-glass-strong rounded-2xl border p-4 transition-all hover:shadow-md ${
                         isCurrent
-                          ? "border-emerald-600 ring-2 ring-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20"
+                          ? "border-[#E99A20] ring-2 ring-[#F2A928]/20 bg-[#FFF0D7]/40 dark:bg-emerald-950/20"
                           : "border-border/80"
                       }`}
                     >
@@ -939,7 +939,7 @@ export function TeamView() {
                                 {member.fullName}
                               </p>
                               {isCurrent && (
-                                <span className="rounded-full bg-emerald-600 text-white px-2 py-0.2 text-[8px] font-extrabold shrink-0">
+                                <span className="rounded-full bg-[#E99A20] text-white px-2 py-0.2 text-[8px] font-extrabold shrink-0">
                                   You
                                 </span>
                               )}
@@ -1031,7 +1031,7 @@ export function TeamView() {
                               className={`h-8 rounded-xl px-2 text-xs font-bold ${
                                 member.status === "ACTIVE"
                                   ? "text-destructive hover:bg-destructive/10"
-                                  : "text-emerald-600 hover:bg-emerald-500/10"
+                                  : "text-[#E99A20] hover:bg-[#FFF0D7]/70"
                               }`}
                               title={member.status === "ACTIVE" ? "Deactivate" : "Activate"}
                             >
@@ -1060,7 +1060,7 @@ export function TeamView() {
         <DialogContent className="max-w-md sm:max-w-lg rounded-3xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <span className="grid size-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+              <span className="grid size-9 place-items-center rounded-xl bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300">
                 <Briefcase className="size-4.5" />
               </span>
               <div>
@@ -1075,8 +1075,8 @@ export function TeamView() {
           </DialogHeader>
 
           {/* Auto ID Notice */}
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50/50 p-3 text-xs dark:bg-emerald-950/30">
-            <p className="font-extrabold text-emerald-800 dark:text-emerald-300">
+          <div className="rounded-2xl border border-[#E99A20]/30 bg-[#FFF0D7]/50 p-3 text-xs dark:bg-emerald-950/30">
+            <p className="font-extrabold text-[#C77C12] dark:text-emerald-300">
               Automatic Provisioning
             </p>
             <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -1205,7 +1205,7 @@ export function TeamView() {
                   type="checkbox"
                   checked={workerSendInvite}
                   onChange={(e) => setWorkerSendInvite(e.target.checked)}
-                  className="rounded text-emerald-600 focus:ring-emerald-500"
+                  className="rounded text-[#E99A20] focus:ring-emerald-500"
                 />
                 <span>Generate secure activation link</span>
               </label>
@@ -1226,7 +1226,7 @@ export function TeamView() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+                className="h-11 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-extrabold"
               >
                 {isSubmitting ? (
                   <>
@@ -1249,7 +1249,7 @@ export function TeamView() {
         <DialogContent className="max-w-md sm:max-w-lg rounded-3xl p-5 sm:p-6 max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <span className="grid size-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+              <span className="grid size-9 place-items-center rounded-xl bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300">
                 <Shield className="size-4.5" />
               </span>
               <div>
@@ -1264,8 +1264,8 @@ export function TeamView() {
           </DialogHeader>
 
           {/* Auto ID Notice */}
-          <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50/50 p-3 text-xs dark:bg-emerald-950/30">
-            <p className="font-extrabold text-emerald-800 dark:text-emerald-300">
+          <div className="rounded-2xl border border-[#E99A20]/30 bg-[#FFF0D7]/50 p-3 text-xs dark:bg-emerald-950/30">
+            <p className="font-extrabold text-[#C77C12] dark:text-emerald-300">
               Owner-Controlled Role Provisioning
             </p>
             <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -1382,7 +1382,7 @@ export function TeamView() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+                className="h-11 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-extrabold"
               >
                 {isSubmitting ? (
                   <>
@@ -1403,7 +1403,7 @@ export function TeamView() {
       {/* ========================================================================= */}
       <Dialog open={inviteModalOpen} onOpenChange={setInviteModalOpen}>
         <DialogContent className="max-w-md rounded-3xl p-6 text-center">
-          <div className="mx-auto size-14 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-600 mb-3">
+          <div className="mx-auto size-14 rounded-full bg-[#FFF0D7] flex items-center justify-center text-[#E99A20] mb-3">
             <Sparkles className="size-7" />
           </div>
           <DialogTitle className="text-xl font-extrabold text-foreground">
@@ -1423,7 +1423,7 @@ export function TeamView() {
               </div>
               <div className="flex justify-between items-center text-[11px] text-muted-foreground">
                 <span>Role:</span>
-                <span className="font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="font-bold text-[#C77C12] dark:text-emerald-400">
                   {lastGeneratedInvite.role}
                 </span>
               </div>
@@ -1441,7 +1441,7 @@ export function TeamView() {
                   copyActivationLink(lastGeneratedInvite.token);
                 }
               }}
-              className="w-full h-11 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs gap-2"
+              className="w-full h-11 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-extrabold text-xs gap-2"
             >
               {copiedLink ? <Check className="size-4" /> : <Copy className="size-4" />}
               <span>{copiedLink ? "Link Copied!" : "Copy Secure Activation Link"}</span>
@@ -1467,7 +1467,7 @@ export function TeamView() {
             <>
               <DialogHeader>
                 <div className="flex items-center gap-3">
-                  <div className="grid size-12 place-items-center rounded-2xl bg-emerald-600/15 font-black text-emerald-800 dark:text-emerald-300 text-base shadow-sm">
+                  <div className="grid size-12 place-items-center rounded-2xl bg-[#E99A20]/15 font-black text-[#C77C12] dark:text-emerald-300 text-base shadow-sm">
                     {selectedMember.fullName
                       .split(" ")
                       .map((n) => n[0])
@@ -1569,7 +1569,7 @@ export function TeamView() {
                       setViewModalOpen(false);
                       openEditModal(selectedMember);
                     }}
-                    className="h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold"
+                    className="h-10 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-bold"
                   >
                     <Edit2 className="size-3.5 mr-1" /> Edit Profile
                   </Button>
@@ -1700,7 +1700,7 @@ export function TeamView() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="h-11 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+                className="h-11 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-extrabold"
               >
                 {isSubmitting ? (
                   <>

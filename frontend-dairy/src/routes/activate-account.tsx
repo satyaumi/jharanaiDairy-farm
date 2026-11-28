@@ -84,7 +84,7 @@ export function ActivateAccountPage() {
     if (score <= 1) return { score: 1, label: "Weak", color: "bg-destructive" };
     if (score <= 2) return { score: 2, label: "Fair", color: "bg-amber-500" };
     if (score <= 3) return { score: 3, label: "Good", color: "bg-sky-500" };
-    return { score: 4, label: "Strong", color: "bg-emerald-500" };
+    return { score: 4, label: "Strong", color: "bg-[#FFF0D7]0" };
   };
 
   const strength = getPasswordStrength(password);
@@ -132,7 +132,7 @@ export function ActivateAccountPage() {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center px-4">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="size-8 animate-spin text-emerald-600" />
+          <Loader2 className="size-8 animate-spin text-[#E99A20]" />
           <p className="text-sm font-semibold text-muted-foreground">
             Verifying your invitation link...
           </p>
@@ -157,7 +157,7 @@ export function ActivateAccountPage() {
           <div className="mt-6">
             <Button
               onClick={() => navigate({ to: "/login" })}
-              className="w-full h-11 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+              className="w-full h-11 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold"
             >
               Back to Sign In
             </Button>
@@ -170,8 +170,8 @@ export function ActivateAccountPage() {
   if (isSuccess) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center px-4 py-12">
-        <div className="farm-glass-strong max-w-md w-full rounded-3xl border border-emerald-500/30 p-8 text-center shadow-2xl">
-          <div className="mx-auto size-16 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-600 mb-4 animate-scale-in">
+        <div className="farm-glass-strong max-w-md w-full rounded-3xl border border-[#E99A20]/30 p-8 text-center shadow-2xl">
+          <div className="mx-auto size-16 rounded-full bg-[#FFF0D7] flex items-center justify-center text-[#E99A20] mb-4 animate-scale-in">
             <CheckCircle2 className="size-10" />
           </div>
           <h2 className="text-2xl font-extrabold text-foreground">
@@ -181,13 +181,13 @@ export function ActivateAccountPage() {
             Welcome to Jharanai Farm, <span className="font-bold text-foreground">{invitation.name}</span>. Your password has been configured securely.
           </p>
           <div className="mt-6 flex justify-center items-center gap-2 text-xs text-muted-foreground font-semibold">
-            <Loader2 className="size-4 animate-spin text-emerald-600" />
+            <Loader2 className="size-4 animate-spin text-[#E99A20]" />
             <span>Redirecting you to sign in...</span>
           </div>
           <div className="mt-4">
             <Button
               onClick={() => navigate({ to: "/login" })}
-              className="w-full h-11 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+              className="w-full h-11 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold"
             >
               Sign In Now
             </Button>
@@ -201,7 +201,7 @@ export function ActivateAccountPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-center px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Background Glow */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl" />
+        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#FFF0D7]/70 blur-3xl" />
         <div className="absolute -right-24 top-20 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl" />
       </div>
 
@@ -222,7 +222,7 @@ export function ActivateAccountPage() {
         {/* Card */}
         <div className="farm-glass-strong rounded-3xl border border-border/80 p-5 sm:p-8 shadow-2xl backdrop-blur-xl">
           {/* Member Details Summary Badge */}
-          <div className="mb-5 rounded-2xl border border-emerald-500/30 bg-emerald-50/60 p-4 dark:bg-emerald-950/40">
+          <div className="mb-5 rounded-2xl border border-[#E99A20]/30 bg-[#FFF7EF] p-4 dark:bg-emerald-950/40">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold text-muted-foreground">Invitation for</p>
@@ -233,7 +233,7 @@ export function ActivateAccountPage() {
                   </p>
                 )}
               </div>
-              <span className="rounded-full bg-emerald-600 text-white px-2.5 py-1 text-[10px] font-extrabold">
+              <span className="rounded-full bg-[#E99A20] text-white px-2.5 py-1 text-[10px] font-extrabold">
                 {invitation.role}
               </span>
             </div>
@@ -336,7 +336,7 @@ export function ActivateAccountPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all active:scale-[0.99] gap-2 mt-2"
+              className="w-full h-12 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold text-sm shadow-lg shadow-[#E99A20]/25 transition-all active:scale-[0.99] gap-2 mt-2"
             >
               {isSubmitting ? (
                 <>

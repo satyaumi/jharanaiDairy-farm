@@ -7,15 +7,9 @@ import {
   Plus,
   Search,
   ChevronRight,
-  ShieldAlert,
-  Calendar,
-  CheckCircle2,
-  Clock,
   Award,
   Edit3,
-  Stethoscope,
-  TrendingUp,
-  Sparkles,
+  Bell,
   UserCheck,
 } from "lucide-react";
 import { CowIcon } from "@/components/common/CowBrandLogo";
@@ -52,6 +46,14 @@ export function WorkerOperationsHome({
     () => animals.filter((a) => a.type === "Lactating").length,
     [animals]
   );
+  const calfCount = useMemo(
+    () => animals.filter((a) => a.type === "Calf").length,
+    [animals]
+  );
+  const pregnantCount = useMemo(
+    () => animals.filter((a) => a.type === "Pregnant").length,
+    [animals]
+  );
   const sickCount = useMemo(
     () =>
       animals.filter(
@@ -64,143 +66,190 @@ export function WorkerOperationsHome({
     [animals]
   );
 
-  // Time-aware greeting
-  const greeting = useMemo(() => {
-    const hour = new Date().getHours();
-    if (hour < 12) return "Good Morning";
-    if (hour < 17) return "Good Afternoon";
-    return "Good Evening";
-  }, []);
-
   // Direct Cow Lookup by unique Cow Number
   const matchedCow = useMemo(() => {
     if (!searchTag.trim()) return null;
     const q = searchTag.trim().toLowerCase();
     return (
       animals.find(
-        (a) => (a.tag || "").toLowerCase() === q || a.id.toLowerCase() === q
+        (a) =>
+          (a.tag || "").toLowerCase() === q ||
+          (a.name || "").toLowerCase() === q ||
+          a.id.toLowerCase() === q
       ) || null
     );
   }, [animals, searchTag]);
 
   const recentWorkerMilk = useMemo(() => recentMilk.slice(0, 4), [recentMilk]);
 
-  return (
-    <div className="space-y-4 pb-12 max-w-full overflow-hidden">
-      {/* 1. Worker Header & Welcome Section */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#075D49] via-[#07865E] to-[#13858C] p-4 text-white shadow-lg sm:p-6">
-        <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -left-12 -bottom-12 size-48 rounded-full bg-black/10 blur-2xl" />
+  const lowStockCount = useMemo(
+    () => stockItems.filter((s) => s.percent <= 25).length,
+    [stockItems]
+  );
 
-        <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between pb-3 sm:pb-4 border-b border-white/15">
-          <div className="flex items-center gap-3">
-            <span className="grid size-12 place-items-center rounded-2xl bg-white/20 text-white backdrop-blur-md shadow-sm ring-1 ring-white/30">
-              <CowIcon className="size-7 fill-white" />
+  const quickLinks = [
+    { id: "animals", label: "Herd", icon: CowIcon, isCustom: true, bg: "bg-[#FCE0C9]", text: "text-[#E99A20]" },
+    { id: "milking", label: "Milk", icon: Milk, bg: "bg-[#FFF0D7]", text: "text-[#D49A22]" },
+    { id: "feeding", label: "Feeding", icon: Wheat, bg: "bg-[#FBE8CC]", text: "text-[#D88B27]" },
+    { id: "health", label: "Health", icon: HeartPulse, bg: "bg-[#FBE5EB]", text: "text-[#D85C78]" },
+    { id: "stock", label: "Stock", icon: Package, bg: "bg-[#E5E2FA]", text: "text-[#8173C8]" },
+    { id: "performance", label: "Performance", icon: Award, bg: "bg-[#E6F1FA]", text: "text-[#4389BB]" },
+  ];
+
+  const userInitials = useMemo(() => {
+    const name = user?.name || "Worker";
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase();
+  }, [user?.name]);
+
+  return (
+    <div className="space-y-5 pb-12 max-w-full overflow-hidden">
+      {/* 1. Warm Golden-Orange Header & Welcome Section */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#F2A928] via-[#E99A20] to-[#C77C12] p-4 sm:p-6 text-white shadow-[0_14px_34px_-16px_rgba(199,124,18,0.55)]">
+        <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-white/15 blur-2xl" />
+        <div className="pointer-events-none absolute -left-10 -bottom-14 size-44 rounded-full bg-[#FFF0D7]/20 blur-2xl" />
+
+        {/* Compact Top Bar */}
+        <div className="relative flex items-center justify-between gap-3 pb-3.5 border-b border-white/20">
+          <div className="flex items-center gap-3 min-w-0">
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white text-[#E99A20] shadow-sm">
+              <CowIcon className="size-7" />
             </span>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-black tracking-tight text-white sm:text-2xl">
-                  Jharanai Farm
+                <h1 className="truncate text-lg sm:text-xl font-bold tracking-tight text-white">
+                  {user?.farmName || "Jharanai Farm"}
                 </h1>
-                <span className="rounded-full bg-emerald-400/25 border border-emerald-300/40 px-2 py-0.5 text-[10px] font-extrabold text-emerald-100 uppercase tracking-wider">
-                  Worker
+                <span className="rounded-full bg-white/20 border border-white/30 px-2 py-0.5 text-[10px] font-bold text-white uppercase tracking-wider">
+                  {user?.role || "WORKER"}
                 </span>
               </div>
-              <p className="text-[11px] font-semibold text-emerald-100/90 sm:text-xs">
-                ଝରଣା ଡାଏରୀ ଫାର୍ମ · Daily Farm Operations
+              <p className="truncate text-[11px] font-medium text-[#FFF7EF]/90">
+                ଝରଣାଇ ଡାଏରୀ ଫାର୍ମ · Daily Operations
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white backdrop-blur-sm">
-              <UserCheck className="size-3.5" />
-              <span>{user?.fullName || "Worker On Duty"}</span>
-            </span>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => onNavigateModule("alerts")}
+              className="grid size-9 place-items-center rounded-full bg-white/20 hover:bg-white/30 text-white transition-colors"
+              aria-label="Farm Alerts"
+            >
+              <Bell className="size-4.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onNavigateModule("settings")}
+              className="flex items-center gap-2 rounded-full bg-white/20 hover:bg-white/30 pl-1.5 pr-3 py-1 text-xs font-semibold text-white transition-colors"
+              aria-label="User Profile"
+            >
+              <span className="grid size-7 place-items-center rounded-full bg-white text-[#C77C12] text-[11px] font-bold">
+                {userInitials}
+              </span>
+              <span className="hidden sm:inline max-w-[120px] truncate">
+                {user?.name || "Worker"}
+              </span>
+            </button>
           </div>
         </div>
 
-        {/* Welcome Section */}
-        <div className="relative pt-3 sm:pt-4">
-          <h2 className="text-lg sm:text-xl font-black text-white">
-            {greeting}, {user?.fullName || "Worker"}!
-          </h2>
-          <p className="mt-0.5 text-xs sm:text-sm text-emerald-100/90 font-medium">
-            Let's manage today's farm operations.
-          </p>
+        {/* Welcome Message */}
+        <div className="relative pt-3.5 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">
+              Welcome back, {user?.name || "Worker"}!
+            </h2>
+            <p className="mt-0.5 text-xs sm:text-sm text-[#FFF7EF]/95 font-medium">
+              Let&apos;s take care of the farm today.
+            </p>
+          </div>
+          <div className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-full bg-white/20 px-3 py-1 text-[11px] font-semibold text-white">
+            <UserCheck className="size-3.5" />
+            <span>{totalCows} Active Herd</span>
+          </div>
         </div>
 
-        {/* Quick Cow Number Search Bar */}
-        <div className="relative pt-3">
+        {/* Clean Rounded Search Bar */}
+        <div className="relative pt-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#738087]" />
               <Input
                 type="text"
-                placeholder="Search unique Cow Number (e.g. C-2026, Ganga) for fast record..."
+                placeholder="Search Cow Number (e.g. J-68, C-2026)..."
                 value={searchTag}
                 onChange={(e) => setSearchTag(e.target.value)}
-                className="h-11 rounded-2xl bg-white text-slate-900 placeholder:text-slate-400 pl-10 pr-4 text-xs sm:text-sm font-semibold shadow-inner border-0 focus-visible:ring-2 focus-visible:ring-emerald-400"
+                className="h-11 rounded-2xl bg-white text-[#18343B] placeholder:text-[#738087] pl-10 pr-4 text-xs sm:text-sm font-medium shadow-sm border border-[#ECE7E0] focus-visible:ring-2 focus-visible:ring-[#FFF0D7]"
               />
             </div>
             {matchedCow && (
               <Button
                 size="sm"
                 onClick={() => onSelectAnimal(matchedCow)}
-                className="h-11 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs px-4 shadow-md active:scale-95"
+                className="h-11 rounded-xl bg-[#18343B] hover:bg-[#18343B]/90 text-white font-semibold text-xs px-4 shadow-sm active:scale-95"
               >
-                View Cow #{matchedCow.tag} Details
+                View Cow #{matchedCow.tag}
               </Button>
             )}
           </div>
 
           {/* Direct Cow Lookup Match Card */}
           {matchedCow && (
-            <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white/95 p-3.5 text-slate-900 shadow-lg border border-white animate-fade-in">
+            <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl bg-white p-3.5 text-[#18343B] shadow-md border border-[#ECE7E0]">
               <div className="flex items-center gap-3">
-                <span className="grid size-10 place-items-center rounded-xl bg-emerald-500/15 text-emerald-800 font-black">
-                  <CowIcon className="size-6 text-emerald-700" />
+                <span className="grid size-10 place-items-center rounded-full bg-[#FCE0C9] text-[#E99A20]">
+                  <CowIcon className="size-6" />
                 </span>
                 <div>
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-black text-slate-900">
-                      Cow #{matchedCow.tag} {matchedCow.name && matchedCow.name !== matchedCow.tag ? `(${matchedCow.name})` : ""}
+                    <p className="text-sm font-bold text-[#18343B]">
+                      Cow #{matchedCow.tag}{" "}
+                      {matchedCow.name && matchedCow.name !== matchedCow.tag
+                        ? `(${matchedCow.name})`
+                        : ""}
                     </p>
-                    <span className="rounded-full bg-emerald-100 text-emerald-800 px-2 py-0.5 text-[10px] font-extrabold">
+                    <span className="rounded-full bg-[#E6F3EB] text-[#21875D] px-2 py-0.5 text-[10px] font-semibold">
                       {matchedCow.status || "Healthy"}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-500">
-                    Breed: {matchedCow.breed} · Group: {matchedCow.type} · Stall: {matchedCow.pen || "General"}
+                  <p className="text-xs text-[#738087]">
+                    Breed: {matchedCow.breed} · Group: {matchedCow.type} · Stall:{" "}
+                    {matchedCow.pen || "General"}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {onEditAnimal && (
                   <Button
                     size="sm"
                     variant="outline"
                     onClick={() => onEditAnimal(matchedCow)}
-                    className="h-8 rounded-xl px-2.5 text-xs font-bold border-slate-300 text-slate-700 hover:bg-slate-100"
+                    className="h-9 rounded-xl px-3 text-xs font-semibold border-[#ECE7E0] bg-[#FAF7F2] text-[#18343B] hover:bg-[#FFF0D7]"
                   >
-                    <Edit3 className="size-3 mr-1" />
-                    Edit Cow
+                    <Edit3 className="size-3.5 mr-1" />
+                    Edit
                   </Button>
                 )}
                 <Button
                   size="sm"
                   onClick={() => onOpenQuickAdd("record-milk")}
-                  className="h-8 rounded-xl bg-[#1687C9] hover:bg-[#126fa6] text-white text-xs font-bold px-3 shadow-xs"
+                  className="h-9 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-semibold px-3"
                 >
-                  <Milk className="size-3 mr-1" />
+                  <Milk className="size-3.5 mr-1" />
                   Record Milk
                 </Button>
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => onSelectAnimal(matchedCow)}
-                  className="h-8 rounded-xl px-2.5 text-xs font-bold text-[#07865E] hover:bg-emerald-50"
+                  className="h-9 rounded-xl px-3 text-xs font-semibold text-[#C77C12] hover:bg-[#FFF0D7]"
                 >
                   Full Profile
                 </Button>
@@ -210,185 +259,224 @@ export function WorkerOperationsHome({
         </div>
       </div>
 
-      {/* 2. Quick Actions First (Sample 2: Three Distinct Quick Action Cards) */}
-      <div className="space-y-2">
+      {/* 2. Quick Links Icon-Based Grid */}
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
-            Quick Actions
-          </h2>
-          <span className="text-[11px] font-bold text-[#07865E] dark:text-emerald-400">
-            Fast 1-minute daily logging
+          <h2 className="text-sm font-bold text-[#18343B]">Quick Links</h2>
+          <span className="text-xs font-medium text-[#738087]">
+            Jump to module
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-          {/* Action 1: Record Milk */}
-          <button
-            type="button"
-            onClick={() => onOpenQuickAdd("record-milk")}
-            className="group flex items-center gap-3.5 rounded-2xl border border-sky-500/30 bg-gradient-to-r from-[#EAF5F9] via-white to-sky-50/50 p-3.5 text-left shadow-xs transition-all hover:shadow-md hover:border-[#1687C9] active:scale-[0.98] dark:from-sky-950/30 dark:via-card dark:to-card"
-          >
-            <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#1687C9] text-white shadow-md shadow-sky-500/25 transition-transform group-hover:scale-105">
-              <Milk className="size-6 stroke-[2.2]" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-black text-slate-900 dark:text-foreground group-hover:text-[#1687C9] transition-colors">
-                  Record Milk
-                </p>
-                <ChevronRight className="size-4 text-sky-600 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-muted-foreground line-clamp-1">
-                Log shift harvest & individual yields
-              </p>
-            </div>
-          </button>
-
-          {/* Action 2: Add Cow */}
-          <button
-            type="button"
-            onClick={() => onOpenQuickAdd("add-animal")}
-            className="group flex items-center gap-3.5 rounded-2xl border border-emerald-500/30 bg-gradient-to-r from-[#E4F5EF] via-white to-emerald-50/50 p-3.5 text-left shadow-xs transition-all hover:shadow-md hover:border-[#07865E] active:scale-[0.98] dark:from-emerald-950/30 dark:via-card dark:to-card"
-          >
-            <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#07865E] text-white shadow-md shadow-emerald-600/25 transition-transform group-hover:scale-105">
-              <CowIcon className="size-7 fill-white" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-black text-slate-900 dark:text-foreground group-hover:text-[#07865E] transition-colors">
-                  Add Cow
-                </p>
-                <ChevronRight className="size-4 text-emerald-600 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-muted-foreground line-clamp-1">
-                Register new cow or calf to herd
-              </p>
-            </div>
-          </button>
-
-          {/* Action 3: Log Health */}
-          <button
-            type="button"
-            onClick={() => onOpenQuickAdd("health")}
-            className="group flex items-center gap-3.5 rounded-2xl border border-rose-500/30 bg-gradient-to-r from-[#FCE9ED] via-white to-rose-50/50 p-3.5 text-left shadow-xs transition-all hover:shadow-md hover:border-[#D94B68] active:scale-[0.98] dark:from-rose-950/30 dark:via-card dark:to-card"
-          >
-            <div className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#D94B68] text-white shadow-md shadow-rose-500/25 transition-transform group-hover:scale-105">
-              <HeartPulse className="size-6 stroke-[2.2]" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-black text-slate-900 dark:text-foreground group-hover:text-[#D94B68] transition-colors">
-                  Log Health
-                </p>
-                <ChevronRight className="size-4 text-rose-600 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
-              </div>
-              <p className="text-[11px] text-slate-600 dark:text-muted-foreground line-clamp-1">
-                Record sickness, symptoms or vaccines
-              </p>
-            </div>
-          </button>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+          {quickLinks.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigateModule(item.id)}
+                className="group flex flex-col items-center justify-center gap-2 rounded-[18px] border border-[#ECE7E0] bg-white p-3 shadow-xs transition-all hover:border-[#F2A928] hover:shadow-md active:scale-95"
+              >
+                <span
+                  className={`grid size-11 place-items-center rounded-full ${item.bg} ${item.text} transition-transform group-hover:scale-105`}
+                >
+                  {item.isCustom ? (
+                    <CowIcon className="size-6" />
+                  ) : (
+                    <Icon className="size-5" />
+                  )}
+                </span>
+                <span className="text-xs font-semibold text-[#18343B]">
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* 3. Today's Farm Summary (Sample 1: Useful Operational Metrics) */}
-      <div className="space-y-2">
+      {/* 3. Farm Statistics (Clean Warm Pastel Cards) */}
+      <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
-            Today's Farm Summary
+          <h2 className="text-sm font-bold text-[#18343B]">
+            Farm Statistics
           </h2>
-          <span className="text-[11px] text-muted-foreground">
-            Live herd counts
+          <span className="text-xs font-medium text-[#738087]">
+            Live herd overview
           </span>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-          {/* Metric 1: Total Cows */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+          {/* Total Cows */}
           <div
             role="button"
             tabIndex={0}
             onClick={() => onNavigateModule("animals")}
-            className="rounded-2xl border border-[#DCE9E5] bg-white dark:bg-card p-3 sm:p-3.5 shadow-xs transition-all hover:border-[#07865E] hover:shadow-md cursor-pointer active:scale-95"
+            className="rounded-[18px] border border-[#ECE7E0] bg-[#FCE0C9]/55 p-3.5 shadow-xs transition-all hover:border-[#E99A20] hover:shadow-sm cursor-pointer active:scale-95"
           >
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#64777D]">
-              Total Cows
-            </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#18343B] dark:text-foreground">
+            <p className="text-[11px] font-semibold text-[#738087]">Total Cows</p>
+            <p className="mt-1 text-2xl sm:text-[26px] font-bold text-[#18343B]">
               {totalCows}
             </p>
-            <p className="mt-0.5 text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
-              Registered in Herd
+            <p className="mt-0.5 text-[11px] font-medium text-[#C77C12]">
+              Active herd
             </p>
           </div>
 
-          {/* Metric 2: Lactating Cows */}
+          {/* Lactating Cows */}
           <div
             role="button"
             tabIndex={0}
             onClick={() => onNavigateModule("milking")}
-            className="rounded-2xl border border-sky-200 bg-white dark:bg-card p-3 sm:p-3.5 shadow-xs transition-all hover:border-[#1687C9] hover:shadow-md cursor-pointer active:scale-95"
+            className="rounded-[18px] border border-[#ECE7E0] bg-[#FFF0D7]/75 p-3.5 shadow-xs transition-all hover:border-[#D49A22] hover:shadow-sm cursor-pointer active:scale-95"
           >
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#64777D]">
-              Lactating
-            </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#1687C9]">
+            <p className="text-[11px] font-semibold text-[#738087]">Lactating</p>
+            <p className="mt-1 text-2xl sm:text-[26px] font-bold text-[#C77C12]">
               {lactatingCount}
             </p>
-            <p className="mt-0.5 text-[10px] text-sky-700 dark:text-sky-400 font-semibold">
-              In Daily Milking
+            <p className="mt-0.5 text-[11px] font-medium text-[#738087]">
+              In daily milking
             </p>
           </div>
 
-          {/* Metric 3: Sick / Attention */}
+          {/* Calves */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => onNavigateModule("animals")}
+            className="rounded-[18px] border border-[#ECE7E0] bg-[#E6F1FA]/80 p-3.5 shadow-xs transition-all hover:border-[#4389BB] hover:shadow-sm cursor-pointer active:scale-95"
+          >
+            <p className="text-[11px] font-semibold text-[#738087]">Calves</p>
+            <p className="mt-1 text-2xl sm:text-[26px] font-bold text-[#4389BB]">
+              {calfCount}
+            </p>
+            <p className="mt-0.5 text-[11px] font-medium text-[#738087]">
+              Young stock
+            </p>
+          </div>
+
+          {/* Pregnant */}
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => onNavigateModule("animals")}
+            className="rounded-[18px] border border-[#ECE7E0] bg-[#E5E2FA]/75 p-3.5 shadow-xs transition-all hover:border-[#8173C8] hover:shadow-sm cursor-pointer active:scale-95"
+          >
+            <p className="text-[11px] font-semibold text-[#738087]">Pregnant</p>
+            <p className="mt-1 text-2xl sm:text-[26px] font-bold text-[#8173C8]">
+              {pregnantCount}
+            </p>
+            <p className="mt-0.5 text-[11px] font-medium text-[#738087]">
+              Calving ahead
+            </p>
+          </div>
+
+          {/* Attention Needed */}
           <div
             role="button"
             tabIndex={0}
             onClick={() => onNavigateModule("health")}
-            className="rounded-2xl border border-rose-200 bg-white dark:bg-card p-3 sm:p-3.5 shadow-xs transition-all hover:border-[#D94B68] hover:shadow-md cursor-pointer active:scale-95"
+            className="rounded-[18px] border border-[#ECE7E0] bg-[#FBE5EB]/75 p-3.5 shadow-xs transition-all hover:border-[#D85C78] hover:shadow-sm cursor-pointer active:scale-95"
           >
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#64777D]">
-              Sick / Check
-            </p>
-            <p className={`mt-1 text-2xl sm:text-3xl font-black ${sickCount > 0 ? "text-[#D94B68]" : "text-slate-800 dark:text-foreground"}`}>
+            <p className="text-[11px] font-semibold text-[#738087]">Attention</p>
+            <p
+              className={`mt-1 text-2xl sm:text-[26px] font-bold ${
+                sickCount > 0 ? "text-[#D94B55]" : "text-[#18343B]"
+              }`}
+            >
               {sickCount}
             </p>
-            <p className={`mt-0.5 text-[10px] font-semibold ${sickCount > 0 ? "text-rose-700 dark:text-rose-400 font-bold" : "text-muted-foreground"}`}>
-              {sickCount > 0 ? "Requires Clinical Care" : "All Cows Healthy"}
+            <p className="mt-0.5 text-[11px] font-medium text-[#D85C78]">
+              {sickCount > 0 ? "Needs care" : "All healthy"}
             </p>
           </div>
 
-          {/* Metric 4: Today's Milk Harvest */}
+          {/* Today's Milk Production */}
           <div
             role="button"
             tabIndex={0}
             onClick={() => onNavigateModule("milking")}
-            className="rounded-2xl border border-emerald-200 bg-white dark:bg-card p-3 sm:p-3.5 shadow-xs transition-all hover:border-[#07865E] hover:shadow-md cursor-pointer active:scale-95"
+            className="rounded-[18px] border border-[#ECE7E0] bg-[#E6F3EB]/80 p-3.5 shadow-xs transition-all hover:border-[#21875D] hover:shadow-sm cursor-pointer active:scale-95"
           >
-            <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#64777D]">
-              Today's Milk
+            <p className="text-[11px] font-semibold text-[#738087]">Today&apos;s Milk</p>
+            <p className="mt-1 text-2xl sm:text-[26px] font-bold text-[#21875D]">
+              {todayTotalMilk > 0 ? `${todayTotalMilk.toFixed(1)}L` : "0.0L"}
             </p>
-            <p className="mt-1 text-2xl sm:text-3xl font-black text-[#07865E] dark:text-emerald-400">
-              {todayTotalMilk > 0 ? `${todayTotalMilk.toFixed(1)} L` : "0.0 L"}
-            </p>
-            <p className="mt-0.5 text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
-              Total Yield Harvested
+            <p className="mt-0.5 text-[11px] font-medium text-[#21875D]">
+              Harvest logged
             </p>
           </div>
         </div>
       </div>
 
-      {/* 4. Main Operational Modules (Card Grid: All Clickable with Nested Buttons) */}
+      {/* 4. Fast Daily Quick Actions */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+        <button
+          type="button"
+          onClick={() => onOpenQuickAdd("record-milk")}
+          className="group flex items-center gap-3.5 rounded-[18px] border border-[#ECE7E0] bg-white p-3.5 text-left shadow-xs transition-all hover:border-[#D49A22] hover:bg-[#FFF0D7]/40 active:scale-[0.98]"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#FFF0D7] text-[#D49A22]">
+            <Milk className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-[#18343B]">Record Milk</p>
+            <p className="text-xs text-[#738087] truncate">
+              Log morning/evening yield
+            </p>
+          </div>
+          <ChevronRight className="size-4 text-[#738087] group-hover:translate-x-0.5 transition-transform" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenQuickAdd("add-animal")}
+          className="group flex items-center gap-3.5 rounded-[18px] border border-[#ECE7E0] bg-white p-3.5 text-left shadow-xs transition-all hover:border-[#E99A20] hover:bg-[#FCE0C9]/40 active:scale-[0.98]"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#FCE0C9] text-[#E99A20]">
+            <CowIcon className="size-6" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-[#18343B]">Add Cow</p>
+            <p className="text-xs text-[#738087] truncate">
+              Fast 1-minute herd entry
+            </p>
+          </div>
+          <ChevronRight className="size-4 text-[#738087] group-hover:translate-x-0.5 transition-transform" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onOpenQuickAdd("health")}
+          className="group flex items-center gap-3.5 rounded-[18px] border border-[#ECE7E0] bg-white p-3.5 text-left shadow-xs transition-all hover:border-[#D85C78] hover:bg-[#FBE5EB]/40 active:scale-[0.98]"
+        >
+          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-[#FBE5EB] text-[#D85C78]">
+            <HeartPulse className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-[#18343B]">Log Health</p>
+            <p className="text-xs text-[#738087] truncate">
+              Symptoms, meds & vaccines
+            </p>
+          </div>
+          <ChevronRight className="size-4 text-[#738087] group-hover:translate-x-0.5 transition-transform" />
+        </button>
+      </div>
+
+      {/* 5. Daily Operations Workstations (Clickable Module Cards) */}
       <div className="space-y-3">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
-            Assigned Operational Workstations
+          <h2 className="text-sm font-bold text-[#18343B]">
+            Daily Operations Summary
           </h2>
-          <span className="text-[11px] font-bold text-[#07865E] dark:text-emerald-400">
-            Select module to log data
+          <span className="text-xs font-medium text-[#C77C12]">
+            Tap any card to open
           </span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {/* Card 1: Herd Records */}
+          {/* Herd Records */}
           <div
             role="button"
             tabIndex={0}
@@ -400,37 +488,37 @@ export function WorkerOperationsHome({
               }
             }}
             aria-label="Open Herd Records Module"
-            className="group flex flex-col justify-between rounded-3xl border border-[#07865E]/30 bg-card p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#07865E]/60 hover:bg-[#E4F5EF]/30 dark:hover:bg-emerald-950/20 active:scale-[0.985] select-none"
+            className="group flex flex-col justify-between rounded-[20px] border border-[#ECE7E0] bg-white p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#E99A20] active:scale-[0.985] select-none"
           >
             <div>
               <div className="flex items-start justify-between">
-                <span className="grid size-12 place-items-center rounded-2xl bg-[#E4F5EF] text-[#07865E] transition-transform group-hover:scale-105">
-                  <CowIcon className="size-7 text-[#07865E]" />
+                <span className="grid size-11 place-items-center rounded-full bg-[#FCE0C9] text-[#E99A20] transition-transform group-hover:scale-105">
+                  <CowIcon className="size-6" />
                 </span>
-                <span className="rounded-full bg-[#E4F5EF] px-2.5 py-0.5 text-[11px] font-extrabold text-[#07865E]">
-                  {animals.length} Cows Registered
+                <span className="rounded-full bg-[#FCE0C9] px-2.5 py-0.5 text-[11px] font-semibold text-[#C77C12]">
+                  {totalCows} Registered
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <h3 className="text-base font-black text-foreground group-hover:text-[#07865E] transition-colors">
+                <h3 className="text-base font-bold text-[#18343B] group-hover:text-[#C77C12] transition-colors">
                   ଗୋପାଳନ · Herd Records
                 </h3>
-                <ChevronRight className="size-4 text-muted-foreground opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="size-4 text-[#738087] group-hover:translate-x-0.5 transition-transform" />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                Add new cows, search by Cow Number, update weight, pen location, lactation cycle, and health status.
+              <p className="mt-1 text-xs text-[#738087] leading-relaxed">
+                Register cows, update pen location, lactation cycle, weight, and herd status.
               </p>
             </div>
-            <div className="mt-4 flex items-center gap-2 pt-3 border-t border-border/50">
+            <div className="mt-4 flex items-center gap-2 pt-3 border-t border-[#ECE7E0]">
               <Button
                 size="sm"
                 onClick={(e) => {
                   e.stopPropagation();
                   onOpenQuickAdd("add-animal");
                 }}
-                className="flex-1 h-9 rounded-xl bg-[#07865E] hover:bg-[#066B4D] text-white text-xs font-extrabold active:scale-95"
+                className="flex-1 h-10 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-semibold"
               >
-                <Plus className="size-3.5 mr-1 stroke-[2.5]" /> Add Cow
+                <Plus className="size-3.5 mr-1" /> Add Cow
               </Button>
               <Button
                 size="sm"
@@ -439,14 +527,14 @@ export function WorkerOperationsHome({
                   e.stopPropagation();
                   onNavigateModule("animals");
                 }}
-                className="h-9 rounded-xl px-3 text-xs font-bold border-border/80 hover:bg-muted active:scale-95"
+                className="h-10 rounded-xl px-3 text-xs font-semibold border-[#ECE7E0] bg-[#FAF7F2] text-[#18343B] hover:bg-[#FFF0D7]"
               >
                 Open List <ChevronRight className="size-3.5 ml-0.5" />
               </Button>
             </div>
           </div>
 
-          {/* Card 2: Milk Harvest */}
+          {/* Milk Harvest */}
           <div
             role="button"
             tabIndex={0}
@@ -458,37 +546,37 @@ export function WorkerOperationsHome({
               }
             }}
             aria-label="Open Milk Harvest Module"
-            className="group flex flex-col justify-between rounded-3xl border border-[#1687C9]/30 bg-card p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#1687C9]/60 hover:bg-[#EAF5F9]/30 dark:hover:bg-sky-950/20 active:scale-[0.985] select-none"
+            className="group flex flex-col justify-between rounded-[20px] border border-[#ECE7E0] bg-white p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#D49A22] active:scale-[0.985] select-none"
           >
             <div>
               <div className="flex items-start justify-between">
-                <span className="grid size-12 place-items-center rounded-2xl bg-[#EAF5F9] text-[#1687C9] transition-transform group-hover:scale-105">
-                  <Milk className="size-6 text-[#1687C9]" />
+                <span className="grid size-11 place-items-center rounded-full bg-[#FFF0D7] text-[#D49A22] transition-transform group-hover:scale-105">
+                  <Milk className="size-5" />
                 </span>
-                <span className="rounded-full bg-[#EAF5F9] px-2.5 py-0.5 text-[11px] font-extrabold text-[#1687C9]">
-                  Shift Harvest
+                <span className="rounded-full bg-[#FFF0D7] px-2.5 py-0.5 text-[11px] font-semibold text-[#C77C12]">
+                  {todayTotalMilk.toFixed(1)} L Today
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <h3 className="text-base font-black text-foreground group-hover:text-[#1687C9] transition-colors">
+                <h3 className="text-base font-bold text-[#18343B] group-hover:text-[#C77C12] transition-colors">
                   ଦୁଗ୍ଧ ସଂଗ୍ରହ · Milk Harvest
                 </h3>
-                <ChevronRight className="size-4 text-muted-foreground opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="size-4 text-[#738087] group-hover:translate-x-0.5 transition-transform" />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                Log morning and evening milk yields for individual cows or use fast bulk group entry for stall rounds.
+              <p className="mt-1 text-xs text-[#738087] leading-relaxed">
+                Log morning and evening milk yields for individual cows or stall rounds.
               </p>
             </div>
-            <div className="mt-4 flex items-center gap-2 pt-3 border-t border-border/50">
+            <div className="mt-4 flex items-center gap-2 pt-3 border-t border-[#ECE7E0]">
               <Button
                 size="sm"
                 onClick={(e) => {
                   e.stopPropagation();
                   onOpenQuickAdd("record-milk");
                 }}
-                className="flex-1 h-9 rounded-xl bg-[#1687C9] hover:bg-[#126fa6] text-white text-xs font-extrabold active:scale-95"
+                className="flex-1 h-10 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-semibold"
               >
-                <Plus className="size-3.5 mr-1 stroke-[2.5]" /> Record Milk
+                <Plus className="size-3.5 mr-1" /> Record Milk
               </Button>
               <Button
                 size="sm"
@@ -497,14 +585,14 @@ export function WorkerOperationsHome({
                   e.stopPropagation();
                   onNavigateModule("milking");
                 }}
-                className="h-9 rounded-xl px-3 text-xs font-bold border-border/80 hover:bg-muted active:scale-95"
+                className="h-10 rounded-xl px-3 text-xs font-semibold border-[#ECE7E0] bg-[#FAF7F2] text-[#18343B] hover:bg-[#FFF0D7]"
               >
-                Milking Logs <ChevronRight className="size-3.5 ml-0.5" />
+                Logs <ChevronRight className="size-3.5 ml-0.5" />
               </Button>
             </div>
           </div>
 
-          {/* Card 3: Feed & Rations */}
+          {/* Feed & Rations */}
           <div
             role="button"
             tabIndex={0}
@@ -516,37 +604,37 @@ export function WorkerOperationsHome({
               }
             }}
             aria-label="Open Feed and Rations Module"
-            className="group flex flex-col justify-between rounded-3xl border border-[#D88A17]/30 bg-card p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#D88A17]/60 hover:bg-[#F8EBD5]/30 dark:hover:bg-amber-950/20 active:scale-[0.985] select-none"
+            className="group flex flex-col justify-between rounded-[20px] border border-[#ECE7E0] bg-white p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#D88B27] active:scale-[0.985] select-none"
           >
             <div>
               <div className="flex items-start justify-between">
-                <span className="grid size-12 place-items-center rounded-2xl bg-[#F8EBD5] text-[#D88A17] transition-transform group-hover:scale-105">
-                  <Wheat className="size-6 text-[#D88A17]" />
+                <span className="grid size-11 place-items-center rounded-full bg-[#FBE8CC] text-[#D88B27] transition-transform group-hover:scale-105">
+                  <Wheat className="size-5" />
                 </span>
-                <span className="rounded-full bg-[#F8EBD5] px-2.5 py-0.5 text-[11px] font-extrabold text-[#D88A17]">
+                <span className="rounded-full bg-[#FBE8CC] px-2.5 py-0.5 text-[11px] font-semibold text-[#C77C12]">
                   Daily Rations
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <h3 className="text-base font-black text-foreground group-hover:text-[#D88A17] transition-colors">
+                <h3 className="text-base font-bold text-[#18343B] group-hover:text-[#D88B27] transition-colors">
                   ଖାଦ୍ୟ ବଣ୍ଟନ · Feed & Rations
                 </h3>
-                <ChevronRight className="size-4 text-muted-foreground opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="size-4 text-[#738087] group-hover:translate-x-0.5 transition-transform" />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                Record green fodder, dry straw, and concentrate feeding rounds. Deducts automatically from warehouse stock.
+              <p className="mt-1 text-xs text-[#738087] leading-relaxed">
+                Record green fodder, dry straw, and concentrate feeding rounds with auto stock deduction.
               </p>
             </div>
-            <div className="mt-4 flex items-center gap-2 pt-3 border-t border-border/50">
+            <div className="mt-4 flex items-center gap-2 pt-3 border-t border-[#ECE7E0]">
               <Button
                 size="sm"
                 onClick={(e) => {
                   e.stopPropagation();
                   onOpenQuickAdd("feeding");
                 }}
-                className="flex-1 h-9 rounded-xl bg-[#D88A17] hover:bg-[#b57313] text-white text-xs font-extrabold active:scale-95"
+                className="flex-1 h-10 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-semibold"
               >
-                <Plus className="size-3.5 mr-1 stroke-[2.5]" /> Save Feed Round
+                <Plus className="size-3.5 mr-1" /> Save Feed
               </Button>
               <Button
                 size="sm"
@@ -555,14 +643,14 @@ export function WorkerOperationsHome({
                   e.stopPropagation();
                   onNavigateModule("feeding");
                 }}
-                className="h-9 rounded-xl px-3 text-xs font-bold border-border/80 hover:bg-muted active:scale-95"
+                className="h-10 rounded-xl px-3 text-xs font-semibold border-[#ECE7E0] bg-[#FAF7F2] text-[#18343B] hover:bg-[#FFF0D7]"
               >
-                Feed Details <ChevronRight className="size-3.5 ml-0.5" />
+                Details <ChevronRight className="size-3.5 ml-0.5" />
               </Button>
             </div>
           </div>
 
-          {/* Card 4: Stock & Feed Supply */}
+          {/* Stock & Supply */}
           <div
             role="button"
             tabIndex={0}
@@ -574,37 +662,37 @@ export function WorkerOperationsHome({
               }
             }}
             aria-label="Open Stock and Supply Module"
-            className="group flex flex-col justify-between rounded-3xl border border-[#13858C]/30 bg-card p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#13858C]/60 hover:bg-[#E2F3F1]/30 dark:hover:bg-cyan-950/20 active:scale-[0.985] select-none"
+            className="group flex flex-col justify-between rounded-[20px] border border-[#ECE7E0] bg-white p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#8173C8] active:scale-[0.985] select-none"
           >
             <div>
               <div className="flex items-start justify-between">
-                <span className="grid size-12 place-items-center rounded-2xl bg-[#E2F3F1] text-[#13858C] transition-transform group-hover:scale-105">
-                  <Package className="size-6 text-[#13858C]" />
+                <span className="grid size-11 place-items-center rounded-full bg-[#E5E2FA] text-[#8173C8] transition-transform group-hover:scale-105">
+                  <Package className="size-5" />
                 </span>
-                <span className="rounded-full bg-[#E2F3F1] px-2.5 py-0.5 text-[11px] font-extrabold text-[#13858C]">
-                  Warehouse
+                <span className="rounded-full bg-[#E5E2FA] px-2.5 py-0.5 text-[11px] font-semibold text-[#8173C8]">
+                  {lowStockCount > 0 ? `${lowStockCount} Low` : `${stockItems.length} Items`}
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <h3 className="text-base font-black text-foreground group-hover:text-[#13858C] transition-colors">
+                <h3 className="text-base font-bold text-[#18343B] group-hover:text-[#8173C8] transition-colors">
                   ଷ୍ଟକ୍ ଓ ଆମଦାନୀ · Stock & Supply
                 </h3>
-                <ChevronRight className="size-4 text-muted-foreground opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="size-4 text-[#738087] group-hover:translate-x-0.5 transition-transform" />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                Check available feed bags in warehouse, enter incoming harvest deliveries, and record stock replenishment.
+              <p className="mt-1 text-xs text-[#738087] leading-relaxed">
+                Check warehouse feed levels, incoming deliveries, and restock alerts.
               </p>
             </div>
-            <div className="mt-4 flex items-center gap-2 pt-3 border-t border-border/50">
+            <div className="mt-4 flex items-center gap-2 pt-3 border-t border-[#ECE7E0]">
               <Button
                 size="sm"
                 onClick={(e) => {
                   e.stopPropagation();
                   onOpenQuickAdd("stock");
                 }}
-                className="flex-1 h-9 rounded-xl bg-[#13858C] hover:bg-[#0f686d] text-white text-xs font-extrabold active:scale-95"
+                className="flex-1 h-10 rounded-xl bg-[#8173C8] hover:bg-[#6b5cb5] text-white text-xs font-semibold"
               >
-                <Plus className="size-3.5 mr-1 stroke-[2.5]" /> Log Supply
+                <Plus className="size-3.5 mr-1" /> Log Supply
               </Button>
               <Button
                 size="sm"
@@ -613,14 +701,14 @@ export function WorkerOperationsHome({
                   e.stopPropagation();
                   onNavigateModule("stock");
                 }}
-                className="h-9 rounded-xl px-3 text-xs font-bold border-border/80 hover:bg-muted active:scale-95"
+                className="h-10 rounded-xl px-3 text-xs font-semibold border-[#ECE7E0] bg-[#FAF7F2] text-[#18343B] hover:bg-[#E5E2FA]/40"
               >
                 Stock View <ChevronRight className="size-3.5 ml-0.5" />
               </Button>
             </div>
           </div>
 
-          {/* Card 5: Health & Veterinary Log */}
+          {/* Animal Health & Care */}
           <div
             role="button"
             tabIndex={0}
@@ -632,37 +720,37 @@ export function WorkerOperationsHome({
               }
             }}
             aria-label="Open Animal Health and Care Module"
-            className="group flex flex-col justify-between rounded-3xl border border-[#D94B68]/30 bg-card p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#D94B68]/60 hover:bg-[#FCE9ED]/30 dark:hover:bg-rose-950/20 active:scale-[0.985] select-none sm:col-span-2 lg:col-span-2"
+            className="group flex flex-col justify-between rounded-[20px] border border-[#ECE7E0] bg-white p-4 sm:p-5 shadow-xs transition-all cursor-pointer hover:shadow-md hover:border-[#D85C78] active:scale-[0.985] select-none sm:col-span-2 lg:col-span-2"
           >
             <div>
               <div className="flex items-start justify-between">
-                <span className="grid size-12 place-items-center rounded-2xl bg-[#FCE9ED] text-[#D94B68] transition-transform group-hover:scale-105">
-                  <HeartPulse className="size-6 text-[#D94B68]" />
+                <span className="grid size-11 place-items-center rounded-full bg-[#FBE5EB] text-[#D85C78] transition-transform group-hover:scale-105">
+                  <HeartPulse className="size-5" />
                 </span>
-                <span className="rounded-full bg-[#FCE9ED] px-2.5 py-0.5 text-[11px] font-extrabold text-[#D94B68]">
+                <span className="rounded-full bg-[#FBE5EB] px-2.5 py-0.5 text-[11px] font-semibold text-[#D85C78]">
                   Clinical Care
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between">
-                <h3 className="text-base font-black text-foreground group-hover:text-[#D94B68] transition-colors">
+                <h3 className="text-base font-bold text-[#18343B] group-hover:text-[#D85C78] transition-colors">
                   ପଶୁ ଚିକିତ୍ସା · Animal Health & Care
                 </h3>
-                <ChevronRight className="size-4 text-muted-foreground opacity-40 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all" />
+                <ChevronRight className="size-4 text-[#738087] group-hover:translate-x-0.5 transition-transform" />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
-                Enter sick-cow symptoms, treatment rounds, vaccinations given, pregnancy checkups, and calving dates for individual animals.
+              <p className="mt-1 text-xs text-[#738087] leading-relaxed">
+                Enter sick-cow symptoms, treatment rounds, vaccinations, pregnancy checkups, and calving dates.
               </p>
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-2 pt-3 border-t border-border/50">
+            <div className="mt-4 flex flex-wrap items-center gap-2 pt-3 border-t border-[#ECE7E0]">
               <Button
                 size="sm"
                 onClick={(e) => {
                   e.stopPropagation();
                   onOpenQuickAdd("health");
                 }}
-                className="h-9 rounded-xl bg-[#D94B68] hover:bg-[#b83b54] text-white text-xs font-extrabold px-3.5 active:scale-95"
+                className="h-10 rounded-xl bg-[#D85C78] hover:bg-[#bf4964] text-white text-xs font-semibold px-3.5"
               >
-                <Plus className="size-3.5 mr-1 stroke-[2.5]" /> Log Sickness / Symptoms
+                <Plus className="size-3.5 mr-1" /> Log Sickness
               </Button>
               <Button
                 size="sm"
@@ -670,9 +758,9 @@ export function WorkerOperationsHome({
                   e.stopPropagation();
                   onOpenQuickAdd("vaccination");
                 }}
-                className="h-9 rounded-xl bg-[#13858C] hover:bg-[#0f686d] text-white text-xs font-extrabold px-3.5 active:scale-95"
+                className="h-10 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-semibold px-3.5"
               >
-                <Plus className="size-3.5 mr-1 stroke-[2.5]" /> Log Vaccination
+                <Plus className="size-3.5 mr-1" /> Log Vaccination
               </Button>
               <Button
                 size="sm"
@@ -681,7 +769,7 @@ export function WorkerOperationsHome({
                   e.stopPropagation();
                   onNavigateModule("health");
                 }}
-                className="h-9 rounded-xl px-3 text-xs font-bold border-border/80 hover:bg-muted active:scale-95"
+                className="h-10 rounded-xl px-3 text-xs font-semibold border-[#ECE7E0] bg-[#FAF7F2] text-[#18343B] hover:bg-[#FBE5EB]/40"
               >
                 Health Records <ChevronRight className="size-3.5 ml-0.5" />
               </Button>
@@ -690,14 +778,14 @@ export function WorkerOperationsHome({
         </div>
       </div>
 
-      {/* 5. Recent Operational Logs (Latest Milking Activity) */}
-      <div className="rounded-3xl border border-border/80 bg-card p-4 sm:p-5 shadow-xs space-y-3">
-        <div className="flex items-center justify-between border-b border-border/60 pb-2.5">
+      {/* 6. Recent Milking Logs */}
+      <div className="rounded-[20px] border border-[#ECE7E0] bg-white p-4 sm:p-5 shadow-xs space-y-3">
+        <div className="flex items-center justify-between border-b border-[#ECE7E0] pb-2.5">
           <div>
-            <h3 className="text-sm font-black text-foreground">
+            <h3 className="text-sm font-bold text-[#18343B]">
               Recent Milking Logs (ଆଜିର ରେକର୍ଡ଼)
             </h3>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-[11px] text-[#738087]">
               Latest milking submissions recorded on the farm
             </p>
           </div>
@@ -705,38 +793,38 @@ export function WorkerOperationsHome({
             size="sm"
             variant="ghost"
             onClick={() => onNavigateModule("milking")}
-            className="text-xs font-bold text-[#07865E] hover:text-[#066B4D] dark:text-emerald-400"
+            className="text-xs font-semibold text-[#C77C12] hover:text-[#E99A20] hover:bg-[#FFF0D7]"
           >
-            All Milking Logs <ChevronRight className="size-3.5 ml-0.5" />
+            All Logs <ChevronRight className="size-3.5 ml-0.5" />
           </Button>
         </div>
 
         {recentWorkerMilk.length === 0 ? (
-          <p className="py-4 text-center text-xs text-muted-foreground font-semibold">
-            No milking records logged yet today. Use the "Record Milk" button above to log a session.
+          <p className="py-4 text-center text-xs text-[#738087] font-medium">
+            No milking records logged yet today. Use &quot;Record Milk&quot; above to log a session.
           </p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {recentWorkerMilk.map((r) => (
               <div
                 key={r.id}
-                className="flex items-center justify-between rounded-2xl border border-border/70 bg-background/50 p-3 text-xs"
+                className="flex items-center justify-between rounded-2xl border border-[#ECE7E0] bg-[#FAF7F2]/60 p-3 text-xs"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="grid size-8 place-items-center rounded-xl bg-sky-500/15 text-sky-700 font-bold">
+                  <span className="grid size-9 place-items-center rounded-full bg-[#FFF0D7] text-[#D49A22]">
                     <Milk className="size-4" />
                   </span>
                   <div>
-                    <p className="font-extrabold text-foreground">
+                    <p className="font-bold text-[#18343B]">
                       Cow #{r.tag || r.animalName || "Cow"}
                     </p>
-                    <p className="text-[10px] text-muted-foreground">
+                    <p className="text-[11px] text-[#738087]">
                       {r.session} shift · {r.quality || "Normal quality"}
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <span className="text-sm font-black text-[#07865E] dark:text-emerald-400">
+                  <span className="text-sm font-bold text-[#21875D]">
                     {r.litres.toFixed(1)} L
                   </span>
                 </div>

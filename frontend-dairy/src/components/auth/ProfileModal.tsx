@@ -86,7 +86,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
   const ROLE_DETAILS = {
     OWNER: {
       label: "Farm Owner",
-      color: "border-emerald-600 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
+      color: "border-[#E99A20] bg-[#FFF0D7]/70 text-[#C77C12] dark:text-emerald-300",
       description: "Full administrative ownership, farm financial metrics, team & herd management.",
     },
     MANAGER: {
@@ -122,7 +122,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
         <DialogHeader className="pb-3 border-b border-border/60">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="grid size-12 place-items-center rounded-2xl bg-emerald-600/15 text-emerald-800 dark:text-emerald-300 font-extrabold text-base border border-emerald-600/20">
+              <div className="grid size-12 place-items-center rounded-2xl bg-[#E99A20]/15 text-[#C77C12] dark:text-emerald-300 font-extrabold text-base border border-[#E99A20]/20">
                 {user?.name
                   ? user.name
                       .split(" ")
@@ -196,7 +196,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
                 <Button
                   type="submit"
                   disabled={isSaving}
-                  className="flex-1 h-10 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold gap-1.5"
+                  className="flex-1 h-10 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-bold gap-1.5"
                 >
                   {isSaving ? (
                     <>
@@ -237,7 +237,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
           <div className="rounded-2xl border border-border/70 bg-card/40 p-3.5">
             <div className="flex items-center justify-between mb-1">
               <span className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Shield className="size-3.5 text-emerald-600" /> Verified Role
+                <Shield className="size-3.5 text-[#E99A20]" /> Verified Role
               </span>
               <span
                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase border ${currentRoleInfo.color}`}
@@ -272,7 +272,7 @@ export function ProfileModal({ open, onOpenChange }: ProfileModalProps) {
                   }}
                   className={`rounded-xl border p-2 text-xs font-semibold transition-all ${
                     selectedLanguage === lang.name
-                      ? "border-emerald-600 bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-bold"
+                      ? "border-[#E99A20] bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300 font-bold"
                       : "border-border/60 bg-background/60 hover:bg-background text-foreground/80"
                   }`}
                 >

@@ -320,7 +320,7 @@ export function EditAnimalModal({
       <DialogContent className="max-h-[92vh] max-w-xl overflow-y-auto rounded-3xl border-border/80 bg-background/95 p-4 sm:p-6">
         <DialogHeader className="border-b border-border/60 pb-3">
           <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-2xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+            <div className="grid size-11 place-items-center rounded-2xl bg-[#FFF0D7]/70 text-[#C77C12] dark:text-emerald-300">
               <Edit3 className="size-5" />
             </div>
             <div>
@@ -344,7 +344,7 @@ export function EditAnimalModal({
               value={tag}
               onChange={(e) => setTag(e.target.value.toUpperCase())}
               placeholder="e.g. C-1024"
-              className="mt-1 h-11 rounded-xl text-sm font-black uppercase text-emerald-800 dark:text-emerald-300"
+              className="mt-1 h-11 rounded-xl text-sm font-black uppercase text-[#C77C12] dark:text-emerald-300"
               required
             />
           </div>
@@ -403,7 +403,7 @@ export function EditAnimalModal({
 
           {/* SECTION 2: PRODUCTION & LOCATION DETAILS */}
           <div className="rounded-2xl border border-border/70 bg-card/40 p-3.5 space-y-3">
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#C77C12] dark:text-emerald-400">
               Barn Location & Production
             </p>
 
@@ -512,9 +512,9 @@ export function EditAnimalModal({
                       className="mt-1 h-10 rounded-xl text-xs"
                     />
                     {birthDate && (
-                      <div className="mt-1 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-[11px]">
+                      <div className="mt-1 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF0D7]/70 border border-emerald-500/20 text-[11px]">
                         <span className="text-muted-foreground font-semibold">Calculated Age:</span>
-                        <span className="font-extrabold text-emerald-800 dark:text-emerald-300">
+                        <span className="font-extrabold text-[#C77C12] dark:text-emerald-300">
                           {calculateAgeFromDob(birthDate, animal.age)}
                         </span>
                       </div>
@@ -844,7 +844,7 @@ export function EditAnimalModal({
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-11 gap-2 rounded-xl bg-emerald-600 px-5 text-xs font-extrabold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-700"
+              className="h-11 gap-2 rounded-xl bg-[#E99A20] px-5 text-xs font-extrabold text-white shadow-md shadow-[#E99A20]/25 hover:bg-[#E99A20]"
             >
               {isSubmitting ? (
                 <>

@@ -122,10 +122,10 @@ export function Sidebar({
                   key={item.id}
                   type="button"
                   onClick={() => onNavigate(item.id)}
-                  className={`group flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-bold transition-all active:scale-[0.98] ${
+                  className={`group flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-all active:scale-[0.98] ${
                     active
-                      ? "bg-emerald-600 text-white shadow-md shadow-emerald-600/30 font-black"
-                      : "text-foreground/80 hover:bg-background/80 hover:text-foreground"
+                      ? "bg-[#E99A20] text-white shadow-md shadow-[#E99A20]/30 font-bold"
+                      : "text-[#18343B]/80 hover:bg-[#FFF7EF] hover:text-[#18343B]"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -167,8 +167,8 @@ export function Sidebar({
                   onClick={() => onNavigate(item.id)}
                   className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
                     active
-                      ? "bg-emerald-600 text-white font-black shadow-md shadow-emerald-600/30"
-                      : "text-foreground/75 hover:bg-background/80 hover:text-foreground"
+                      ? "bg-[#E99A20] text-white font-bold shadow-md shadow-[#E99A20]/30"
+                      : "text-[#18343B]/75 hover:bg-[#FFF7EF] hover:text-[#18343B]"
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -196,10 +196,10 @@ export function Sidebar({
         <button
           type="button"
           onClick={() => onNavigate("settings")}
-          className="flex w-full items-center gap-2.5 rounded-2xl border border-border/60 bg-background/50 p-2.5 text-left transition-colors hover:bg-background/90"
+          className="flex w-full items-center gap-2.5 rounded-2xl border border-[#ECE7E0] bg-[#FFF7EF]/60 p-2.5 text-left transition-colors hover:bg-[#FFF0D7]/70"
           aria-label="User Profile and Account Settings"
         >
-          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-600/15 font-black text-emerald-800 dark:text-emerald-300 text-xs">
+          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#FCE0C9] font-bold text-[#C77C12] text-xs">
             {user?.name
               ? user.name
                   .split(" ")
@@ -209,14 +209,14 @@ export function Sidebar({
               : "PM"}
           </div>
           <div className="min-w-0 flex-1 leading-tight">
-            <p className="truncate text-xs font-bold text-foreground">
+            <p className="truncate text-xs font-bold text-[#18343B]">
               {user?.name || "Farmer"}
             </p>
-            <p className="truncate text-[10px] font-medium text-emerald-700 dark:text-emerald-400">
+            <p className="truncate text-[10px] font-semibold text-[#C77C12]">
               {user?.role || "OWNER"} · Settings
             </p>
           </div>
-          <ChevronRight className="size-4 text-muted-foreground" />
+          <ChevronRight className="size-4 text-[#738087]" />
         </button>
       </div>
     </aside>

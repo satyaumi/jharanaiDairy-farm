@@ -28,8 +28,8 @@ export function CowIcon({ className = "size-7", ariaHidden = true }: { className
       className={className}
       aria-hidden={ariaHidden}
     >
-      {/* Background soft pasture ring */}
-      <circle cx="24" cy="24" r="22" className="fill-emerald-500/15 dark:fill-emerald-400/20" />
+      {/* Background soft warm cream ring */}
+      <circle cx="24" cy="24" r="22" fill="#FFF0D7" />
       
       {/* Cow Head Base (White) */}
       <path
@@ -139,17 +139,17 @@ export function CowBrandLogo({
   return (
     <div className={`flex min-w-0 items-center gap-3 ${className}`}>
       <div
-        className={`relative grid shrink-0 place-items-center border border-emerald-500/20 bg-gradient-to-b from-white to-emerald-50/50 shadow-sm transition-transform duration-200 hover:scale-105 dark:border-emerald-500/30 dark:from-slate-800 dark:to-slate-900 ${currentSize.box}`}
+        className={`relative grid shrink-0 place-items-center border border-[#ECE7E0] bg-gradient-to-b from-white to-[#FFF7EF] shadow-sm transition-transform duration-200 hover:scale-105 dark:border-border dark:from-slate-800 dark:to-slate-900 ${currentSize.box}`}
       >
         <CowIcon className={currentSize.icon} />
       </div>
       {showText && (
         <div className="min-w-0 leading-tight">
-          <p className="truncate font-extrabold tracking-tight text-foreground text-sm sm:text-base flex items-center gap-1.5">
-            <span className="font-bold text-emerald-800 dark:text-emerald-300">ଝରଣାଇ</span>
-            <span className="text-muted-foreground font-semibold text-xs sm:text-sm">(Jharanai)</span>
+          <p className="truncate font-extrabold tracking-tight text-[#18343B] dark:text-foreground text-sm sm:text-base flex items-center gap-1.5">
+            <span className="font-bold text-[#C77C12] dark:text-[#F2A928]">ଝରଣାଇ</span>
+            <span className="text-[#738087] font-semibold text-xs sm:text-sm">(Jharanai)</span>
           </p>
-          <p className="truncate text-[10px] sm:text-[11px] font-medium text-muted-foreground">
+          <p className="truncate text-[10px] sm:text-[11px] font-medium text-[#738087]">
             {subtitle || "Dairy Farm · ଦୁଗ୍ଧ ଫାର୍ମ"}
           </p>
         </div>

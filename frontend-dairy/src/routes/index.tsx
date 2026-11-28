@@ -262,7 +262,7 @@ export function FarmApp() {
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
         <CowBrandLogo size="lg" />
         <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground font-semibold">
-          <Loader2 className="size-4 animate-spin text-emerald-600" />
+          <Loader2 className="size-4 animate-spin text-[#E99A20]" />
           <span>Verifying farm session...</span>
         </div>
       </div>
@@ -275,7 +275,7 @@ export function FarmApp() {
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
         <CowBrandLogo size="lg" />
         <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground font-semibold">
-          <Loader2 className="size-4 animate-spin text-emerald-600" />
+          <Loader2 className="size-4 animate-spin text-[#E99A20]" />
           <span>Redirecting to Sign In...</span>
         </div>
       </div>
@@ -283,14 +283,14 @@ export function FarmApp() {
   }
 
   return (
-    <div className="min-h-screen bg-background text-foreground antialiased selection:bg-emerald-500/20">
+    <div className="min-h-screen bg-background text-foreground antialiased selection:bg-[#FFF0D7]0/20">
 
       {/* Atmospheric Soft Gradient Backdrop */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 overflow-hidden"
       >
-        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl dark:bg-emerald-500/5" />
+        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#FFF0D7]/70 blur-3xl dark:bg-[#FFF0D7]0/5" />
         <div className="absolute -right-24 top-20 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl dark:bg-sky-500/5" />
         <div className="absolute -bottom-24 left-1/3 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl dark:bg-amber-500/5" />
       </div>

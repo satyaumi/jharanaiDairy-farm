@@ -62,7 +62,7 @@ export function SignupPage() {
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
         <CowBrandLogo size="lg" />
         <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground font-semibold">
-          <Loader2 className="size-4 animate-spin text-emerald-600" />
+          <Loader2 className="size-4 animate-spin text-[#E99A20]" />
           <span>Restoring farm session...</span>
         </div>
       </div>
@@ -74,7 +74,7 @@ export function SignupPage() {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
         <CowBrandLogo size="lg" />
-        <div className="mt-4 flex items-center gap-2 text-xs text-emerald-600 font-semibold">
+        <div className="mt-4 flex items-center gap-2 text-xs text-[#E99A20] font-semibold">
           <ShieldCheck className="size-4" />
           <span>Session active. Taking you to your dashboard...</span>
         </div>
@@ -94,7 +94,7 @@ export function SignupPage() {
     if (score <= 1) return { score: 1, label: "Weak", color: "bg-destructive" };
     if (score <= 2) return { score: 2, label: "Fair", color: "bg-amber-500" };
     if (score <= 3) return { score: 3, label: "Good", color: "bg-sky-500" };
-    return { score: 4, label: "Strong", color: "bg-emerald-500" };
+    return { score: 4, label: "Strong", color: "bg-[#FFF0D7]0" };
   };
 
   const strength = getPasswordStrength(password);
@@ -167,8 +167,8 @@ export function SignupPage() {
   if (isSuccess) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center px-4 py-12">
-        <div className="farm-glass-strong max-w-md w-full rounded-3xl border border-emerald-500/30 p-8 text-center shadow-2xl">
-          <div className="mx-auto size-16 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-600 mb-4 animate-scale-in">
+        <div className="farm-glass-strong max-w-md w-full rounded-3xl border border-[#E99A20]/30 p-8 text-center shadow-2xl">
+          <div className="mx-auto size-16 rounded-full bg-[#FFF0D7] flex items-center justify-center text-[#E99A20] mb-4 animate-scale-in">
             <CheckCircle2 className="size-10" />
           </div>
           <h2 className="text-2xl font-extrabold text-foreground">
@@ -178,13 +178,13 @@ export function SignupPage() {
             Welcome to Jharanai Farm, <span className="font-bold text-foreground">{fullName}</span>. Your account is ready.
           </p>
           <div className="mt-6 flex justify-center items-center gap-2 text-xs text-muted-foreground font-semibold">
-            <Loader2 className="size-4 animate-spin text-emerald-600" />
+            <Loader2 className="size-4 animate-spin text-[#E99A20]" />
             <span>Taking you to your farm dashboard...</span>
           </div>
           <div className="mt-4">
             <Button
               onClick={() => navigate({ to: "/" })}
-              className="w-full h-11 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+              className="w-full h-11 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold"
             >
               Enter Farm Dashboard Now
             </Button>
@@ -198,7 +198,7 @@ export function SignupPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-center px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Soft Ambient Farm Background Elements */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl dark:bg-emerald-500/5" />
+        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#FFF0D7]/70 blur-3xl dark:bg-[#FFF0D7]0/5" />
         <div className="absolute -right-24 top-20 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl dark:bg-sky-500/5" />
         <div className="absolute -bottom-24 left-1/3 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl dark:bg-amber-500/5" />
       </div>
@@ -268,7 +268,7 @@ export function SignupPage() {
                   value={countryCode}
                   onChange={(e) => setCountryCode(e.target.value)}
                   aria-label="Country Code"
-                  className="h-12 rounded-2xl border border-input bg-background/80 px-2.5 text-xs font-bold text-foreground focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                  className="h-12 rounded-2xl border border-input bg-background/80 px-2.5 text-xs font-bold text-foreground focus:border-[#E99A20] focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
                 >
                   <option value="+91">🇮🇳 +91</option>
                   <option value="+1">🇺🇸 +1</option>
@@ -325,8 +325,8 @@ export function SignupPage() {
               <label className="block text-xs font-bold text-foreground mb-1.5">
                 Dairy Farm Assignment
               </label>
-              <div className="flex items-center gap-3 rounded-2xl border border-emerald-500/30 bg-emerald-50/50 p-3 dark:bg-emerald-950/30">
-                <div className="grid size-9 place-items-center rounded-xl bg-emerald-600 text-white font-extrabold text-xs shadow-sm">
+              <div className="flex items-center gap-3 rounded-2xl border border-[#E99A20]/30 bg-[#FFF0D7]/50 p-3 dark:bg-emerald-950/30">
+                <div className="grid size-9 place-items-center rounded-xl bg-[#E99A20] text-white font-extrabold text-xs shadow-sm">
                   JHF
                 </div>
                 <div className="min-w-0">
@@ -334,7 +334,7 @@ export function SignupPage() {
                     <p className="text-sm font-extrabold text-foreground truncate">
                       Jharanai Farm
                     </p>
-                    <span className="rounded-full bg-emerald-600 text-white px-2 py-0.5 text-[9px] font-bold">
+                    <span className="rounded-full bg-[#E99A20] text-white px-2 py-0.5 text-[9px] font-bold">
                       Official
                     </span>
                   </div>
@@ -350,10 +350,10 @@ export function SignupPage() {
               <label className="block text-xs font-bold text-foreground mb-1.5">
                 Account Access
               </label>
-              <div className="rounded-2xl border border-emerald-600/30 bg-background/60 p-3 text-foreground">
-                <div className="flex items-center justify-between text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+              <div className="rounded-2xl border border-[#E99A20]/30 bg-background/60 p-3 text-foreground">
+                <div className="flex items-center justify-between text-xs font-extrabold text-[#C77C12] dark:text-emerald-300">
                   <span>Farm Worker Profile</span>
-                  <Check className="size-3.5 text-emerald-600" />
+                  <Check className="size-3.5 text-[#E99A20]" />
                 </div>
                 <p className="text-[10px] mt-1 text-muted-foreground">
                   Grants operational access for daily milking, herd entries & feeding records.
@@ -449,7 +449,7 @@ export function SignupPage() {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="w-full h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all active:scale-[0.99] gap-2 mt-2"
+              className="w-full h-12 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold text-sm shadow-lg shadow-[#E99A20]/25 transition-all active:scale-[0.99] gap-2 mt-2"
             >
               {isSubmitting ? (
                 <>
@@ -472,7 +472,7 @@ export function SignupPage() {
             Already have an account?{" "}
             <Link
               to="/login"
-              className="font-extrabold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline"
+              className="font-extrabold text-[#E99A20] hover:text-[#C77C12] dark:text-emerald-400 hover:underline"
             >
               Sign In
             </Link>

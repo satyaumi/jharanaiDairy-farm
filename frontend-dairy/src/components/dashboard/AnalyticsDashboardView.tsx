@@ -214,7 +214,7 @@ export function AnalyticsDashboardView({
             onClick={() => setSelectedMetric("milk-output")}
             className="flex flex-col items-center rounded-2xl bg-white p-2.5 sm:p-3.5 text-center shadow-md border border-white/60 hover:bg-slate-50 transition-all active:scale-95"
           >
-            <div className="grid size-8 sm:size-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-700">
+            <div className="grid size-8 sm:size-9 place-items-center rounded-xl bg-[#FFF0D7] text-[#C77C12]">
               <TrendingUp className="size-4.5 sm:size-5 stroke-[2.5]" />
             </div>
             <p className="mt-1.5 text-[9px] sm:text-[11px] font-bold text-slate-500 leading-tight">
@@ -223,7 +223,7 @@ export function AnalyticsDashboardView({
             <p className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
               {todayTotalMilk > 0 ? `${todayTotalMilk} Ltr` : "0.0 Ltr"}
             </p>
-            <span className="text-[8px] sm:text-[10px] font-extrabold text-emerald-600 leading-tight">
+            <span className="text-[8px] sm:text-[10px] font-extrabold text-[#E99A20] leading-tight">
               {todayTotalMilk > 0 ? "Live production" : "No records yet"}
             </span>
           </button>
@@ -278,16 +278,16 @@ export function AnalyticsDashboardView({
         {/* Farm Quality Average (Clickable) */}
         <div
           onClick={() => setSelectedMetric("quality-gauges")}
-          className="group rounded-3xl border border-slate-100 bg-white p-4 sm:p-5 shadow-xs dark:border-border dark:bg-card space-y-3 cursor-pointer hover:border-emerald-500/40 transition-colors"
+          className="group rounded-3xl border border-slate-100 bg-white p-4 sm:p-5 shadow-xs dark:border-border dark:bg-card space-y-3 cursor-pointer hover:border-[#E99A20]/40 transition-colors"
         >
           <div className="flex items-center justify-between border-b border-border/50 pb-2">
             <div>
-              <h2 className="text-sm font-black text-foreground group-hover:text-emerald-700 transition-colors">
+              <h2 className="text-sm font-black text-foreground group-hover:text-[#C77C12] transition-colors">
                 Farm Quality Average
               </h2>
               <p className="text-[10px] text-muted-foreground">Certified bulk tank sampling metrics</p>
             </div>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-black text-emerald-800 dark:text-emerald-300">
+            <span className="rounded-full bg-[#FFF0D7] px-2.5 py-0.5 text-[10px] font-black text-[#C77C12] dark:text-emerald-300">
               Grade A Certified
             </span>
           </div>
@@ -295,8 +295,8 @@ export function AnalyticsDashboardView({
           <div className="grid grid-cols-3 gap-2 text-center pt-2">
             {/* Fat Gauge */}
             <div className="flex flex-col items-center p-2 rounded-2xl bg-slate-50/70 dark:bg-muted/30">
-              <div className="relative grid size-18 sm:size-20 place-items-center rounded-full border-4 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/30">
-                <span className="text-base sm:text-lg font-black text-emerald-800 dark:text-emerald-200">
+              <div className="relative grid size-18 sm:size-20 place-items-center rounded-full border-4 border-emerald-500 bg-[#FFF0D7] dark:bg-emerald-950/30">
+                <span className="text-base sm:text-lg font-black text-[#C77C12] dark:text-emerald-200">
                   4.2%
                 </span>
               </div>
@@ -331,23 +331,23 @@ export function AnalyticsDashboardView({
         {/* Real Herd Health Breakdown */}
         <div
           onClick={() => setSelectedMetric("herd-health")}
-          className="group rounded-3xl border border-slate-100 bg-white p-4 sm:p-5 shadow-xs dark:border-border dark:bg-card space-y-3 cursor-pointer hover:border-emerald-500/40 transition-colors"
+          className="group rounded-3xl border border-slate-100 bg-white p-4 sm:p-5 shadow-xs dark:border-border dark:bg-card space-y-3 cursor-pointer hover:border-[#E99A20]/40 transition-colors"
         >
           <div className="flex items-center justify-between border-b border-border/50 pb-2">
             <div>
-              <h2 className="text-sm font-black text-foreground group-hover:text-emerald-700 transition-colors">
+              <h2 className="text-sm font-black text-foreground group-hover:text-[#C77C12] transition-colors">
                 Herd Health Status Distribution
               </h2>
               <p className="text-[10px] text-muted-foreground">Real-time breakdown of current cattle statuses</p>
             </div>
-            <Activity className="size-4 text-teal-600" />
+            <Activity className="size-4 text-[#D88B27]" />
           </div>
 
           <div className="grid grid-cols-3 gap-2.5 text-center pt-3">
-            <div className="rounded-2xl border border-emerald-500/20 bg-emerald-50/40 dark:bg-emerald-950/20 p-3">
-              <p className="text-xl sm:text-2xl font-black text-emerald-700">{healthyCount}</p>
+            <div className="rounded-2xl border border-emerald-500/20 bg-[#FFF0D7]/40 dark:bg-emerald-950/20 p-3">
+              <p className="text-xl sm:text-2xl font-black text-[#C77C12]">{healthyCount}</p>
               <p className="text-xs font-bold text-foreground mt-0.5">Healthy</p>
-              <span className="text-[10px] font-semibold text-emerald-600">Optimal</span>
+              <span className="text-[10px] font-semibold text-[#E99A20]">Optimal</span>
             </div>
 
             <div className="rounded-2xl border border-amber-500/20 bg-amber-50/40 dark:bg-amber-950/20 p-3">
@@ -389,7 +389,7 @@ export function AnalyticsDashboardView({
               type="button"
               onClick={() => setActiveCurves((c) => ({ ...c, yield: !c.yield }))}
               className={`rounded-full px-3 py-1 text-[11px] font-black transition-all ${
-                activeCurves.yield ? "bg-teal-600 text-white" : "bg-muted text-muted-foreground"
+                activeCurves.yield ? "bg-[#D88B27] text-white" : "bg-muted text-muted-foreground"
               }`}
             >
               Yield Volume
@@ -398,7 +398,7 @@ export function AnalyticsDashboardView({
               type="button"
               onClick={() => setActiveCurves((c) => ({ ...c, fat: !c.fat }))}
               className={`rounded-full px-3 py-1 text-[11px] font-black transition-all ${
-                activeCurves.fat ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground"
+                activeCurves.fat ? "bg-[#E99A20] text-white" : "bg-muted text-muted-foreground"
               }`}
             >
               Fat %
@@ -423,7 +423,7 @@ export function AnalyticsDashboardView({
               Record morning or evening milk harvest rounds to view trend curves.
             </p>
             {onOpenQuickRecord && (
-              <Button size="sm" onClick={onOpenQuickRecord} className="mt-3 bg-emerald-600 text-white text-xs rounded-xl">
+              <Button size="sm" onClick={onOpenQuickRecord} className="mt-3 bg-[#E99A20] text-white text-xs rounded-xl">
                 Record First Milking
               </Button>
             )}
@@ -551,7 +551,7 @@ export function AnalyticsDashboardView({
               <p className="text-lg font-black text-foreground">
                 {feedCostPerLitre ? `₹${feedCostPerLitre}` : "₹21.40*"}
               </p>
-              <span className="text-[9px] text-emerald-600 font-bold block">
+              <span className="text-[9px] text-[#E99A20] font-bold block">
                 Target &lt; ₹24.00 (-₹2.60)
               </span>
             </button>
@@ -569,7 +569,7 @@ export function AnalyticsDashboardView({
               <p className="text-lg font-black text-foreground">
                 {conceptionRate ? `${conceptionRate}%` : `${pregnantCount > 0 ? "68.2%" : "No AI Data"}`}
               </p>
-              <span className="text-[9px] text-emerald-600 font-bold block">
+              <span className="text-[9px] text-[#E99A20] font-bold block">
                 {pregnantCount} confirmed pregnant
               </span>
             </button>
@@ -587,7 +587,7 @@ export function AnalyticsDashboardView({
               <p className="text-lg font-black text-foreground">
                 {vetCostPerAnimal ? `₹${vetCostPerAnimal} / mo` : "₹160 / mo*"}
               </p>
-              <span className="text-[9px] text-emerald-600 font-bold block">
+              <span className="text-[9px] text-[#E99A20] font-bold block">
                 {sickCowsCount} active treatments
               </span>
             </button>
@@ -602,8 +602,8 @@ export function AnalyticsDashboardView({
                 <span className="text-[10px] uppercase font-bold text-muted-foreground">Bulk Tank Chilling</span>
                 <HelpCircle className="size-3 text-muted-foreground" />
               </div>
-              <p className="text-lg font-black text-teal-700">3.8°C Nominal</p>
-              <span className="text-[9px] text-teal-700 font-bold block">
+              <p className="text-lg font-black text-[#C77C12]">3.8°C Nominal</p>
+              <span className="text-[9px] text-[#C77C12] font-bold block">
                 5,000L Chiller Active
               </span>
             </button>
@@ -623,7 +623,7 @@ export function AnalyticsDashboardView({
             <button
               type="button"
               onClick={() => setSelectedMetric("top-cows")}
-              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 flex items-center gap-0.5"
+              className="text-xs font-bold text-[#E99A20] hover:text-[#C77C12] flex items-center gap-0.5"
             >
               Rankings <ChevronRight className="size-3.5" />
             </button>
@@ -656,7 +656,7 @@ export function AnalyticsDashboardView({
                   </div>
 
                   <div className="text-right shrink-0">
-                    <p className="text-xs font-black text-emerald-700 dark:text-emerald-400">
+                    <p className="text-xs font-black text-[#C77C12] dark:text-emerald-400">
                       {cow.yield ? `${cow.yield} L` : "0.0 L"}
                     </p>
                     <p className="text-[9px] text-muted-foreground">Today's total</p>
@@ -674,7 +674,7 @@ export function AnalyticsDashboardView({
               <h2 className="text-sm font-black text-foreground">Gestation & Calving Progression</h2>
               <p className="text-[10px] text-muted-foreground">Scheduled timeline and dry-off cycles</p>
             </div>
-            <Calendar className="size-4 text-teal-600" />
+            <Calendar className="size-4 text-[#D88B27]" />
           </div>
 
           <div className="space-y-3 pt-1">
@@ -693,7 +693,7 @@ export function AnalyticsDashboardView({
                     <span className="font-black text-foreground">
                       {cow.name} ({cow.tag})
                     </span>
-                    <span className="rounded-md bg-teal-600/15 px-1.5 py-0.5 text-[10px] font-black text-teal-800 dark:text-teal-200">
+                    <span className="rounded-md bg-[#D88B27]/15 px-1.5 py-0.5 text-[10px] font-black text-[#C77C12] dark:text-teal-200">
                       Due: {cow.dueDate || "Late Gestation"}
                     </span>
                   </div>

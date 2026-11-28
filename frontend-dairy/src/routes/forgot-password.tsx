@@ -149,8 +149,8 @@ export function ForgotPasswordPage() {
   if (isSuccess) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center px-4 py-12">
-        <div className="farm-glass-strong max-w-md w-full rounded-3xl border border-emerald-500/30 p-8 text-center shadow-2xl">
-          <div className="mx-auto size-16 rounded-full bg-emerald-500/15 flex items-center justify-center text-emerald-600 mb-4 animate-scale-in">
+        <div className="farm-glass-strong max-w-md w-full rounded-3xl border border-[#E99A20]/30 p-8 text-center shadow-2xl">
+          <div className="mx-auto size-16 rounded-full bg-[#FFF0D7] flex items-center justify-center text-[#E99A20] mb-4 animate-scale-in">
             <CheckCircle2 className="size-10" />
           </div>
           <h2 className="text-2xl font-extrabold text-foreground">
@@ -160,13 +160,13 @@ export function ForgotPasswordPage() {
             Your password has been changed securely. You are being redirected to sign in.
           </p>
           <div className="mt-6 flex justify-center items-center gap-2 text-xs text-muted-foreground font-semibold">
-            <Loader2 className="size-4 animate-spin text-emerald-600" />
+            <Loader2 className="size-4 animate-spin text-[#E99A20]" />
             <span>Redirecting to Sign In...</span>
           </div>
           <div className="mt-4">
             <Button
               onClick={() => navigate({ to: "/login" })}
-              className="w-full h-11 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold"
+              className="w-full h-11 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold"
             >
               Sign In Now
             </Button>
@@ -180,7 +180,7 @@ export function ForgotPasswordPage() {
     <div className="min-h-screen bg-background text-foreground flex flex-col justify-center px-4 py-8 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Soft Ambient Background */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-emerald-500/10 blur-3xl dark:bg-emerald-500/5" />
+        <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#FFF0D7]/70 blur-3xl dark:bg-[#FFF0D7]0/5" />
         <div className="absolute -right-24 top-20 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl dark:bg-sky-500/5" />
         <div className="absolute -bottom-24 left-1/3 h-96 w-96 rounded-full bg-amber-500/10 blur-3xl dark:bg-amber-500/5" />
       </div>
@@ -244,7 +244,7 @@ export function ForgotPasswordPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25 transition-all active:scale-[0.99] gap-2 mt-2"
+                className="w-full h-12 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold text-sm shadow-lg shadow-[#E99A20]/25 transition-all active:scale-[0.99] gap-2 mt-2"
               >
                 {isSubmitting ? (
                   <>
@@ -274,7 +274,7 @@ export function ForgotPasswordPage() {
                     type="button"
                     onClick={handleResendOtp}
                     disabled={cooldownSeconds > 0 || isResending}
-                    className="text-xs font-bold text-emerald-600 hover:text-emerald-700 disabled:text-muted-foreground disabled:cursor-not-allowed transition-colors"
+                    className="text-xs font-bold text-[#E99A20] hover:text-[#C77C12] disabled:text-muted-foreground disabled:cursor-not-allowed transition-colors"
                   >
                     {isResending ? (
                       <span className="flex items-center gap-1">
@@ -373,7 +373,7 @@ export function ForgotPasswordPage() {
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-[2] h-12 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25"
+                  className="flex-[2] h-12 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold text-sm shadow-lg shadow-[#E99A20]/25"
                 >
                   {isSubmitting ? (
                     <>
@@ -393,7 +393,7 @@ export function ForgotPasswordPage() {
         <div className="text-center mt-6">
           <Link
             to="/login"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 hover:text-emerald-700 dark:text-emerald-400 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#E99A20] hover:text-[#C77C12] dark:text-emerald-400 hover:underline"
           >
             <ArrowLeft className="size-3.5" />
             <span>Return to Sign In</span>

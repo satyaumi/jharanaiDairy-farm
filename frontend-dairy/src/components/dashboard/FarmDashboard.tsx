@@ -171,10 +171,10 @@ export function FarmDashboard({
 
   return (
     <div className="space-y-4 pb-12 max-w-full overflow-hidden">
-      {/* 1. COMPACT GREEN-TEAL TOP APP BAR */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-700 p-4 text-white shadow-lg sm:p-6">
-        <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -left-12 -bottom-12 size-48 rounded-full bg-black/10 blur-2xl" />
+      {/* 1. WARM GOLDEN-ORANGE TOP HEADER */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#F2A928] via-[#E99A20] to-[#C77C12] p-4 text-white shadow-[0_14px_34px_-16px_rgba(199,124,18,0.55)] sm:p-6">
+        <div className="pointer-events-none absolute -right-12 -top-12 size-48 rounded-full bg-white/15 blur-2xl" />
+        <div className="pointer-events-none absolute -left-12 -bottom-12 size-48 rounded-full bg-[#FFF0D7]/20 blur-2xl" />
 
         {/* Top Header Row with Hamburger & Page Title */}
         <div className="relative flex items-center justify-between pb-3 sm:pb-4">
@@ -183,7 +183,7 @@ export function FarmDashboard({
               <button
                 type="button"
                 onClick={onOpenModulesDrawer}
-                className="grid size-9 place-items-center rounded-xl bg-white/15 text-white backdrop-blur-md transition-all hover:bg-white/25 active:scale-95"
+                className="grid size-9 place-items-center rounded-xl bg-white/20 text-white backdrop-blur-md transition-all hover:bg-white/30 active:scale-95"
                 aria-label="Farm Menu"
               >
                 <Menu className="size-5" />
@@ -192,21 +192,22 @@ export function FarmDashboard({
               <button
                 type="button"
                 onClick={() => onNavigateModule("animals")}
-                className="grid size-9 place-items-center rounded-xl bg-white/15 text-white backdrop-blur-md"
+                className="grid size-9 place-items-center rounded-xl bg-white text-[#E99A20] shadow-xs"
                 aria-label="Farm Overview"
               >
-                <CowIcon className="size-5 fill-white" />
+                <CowIcon className="size-5" />
               </button>
             )}
             <div>
-              <h1 className="text-lg font-black tracking-tight text-white sm:text-2xl">
+              <h1 className="text-lg font-bold tracking-tight text-white sm:text-2xl">
                 {isOwner
                   ? "Executive Farm Overview"
                   : isWorker
                   ? "Daily Farm Operations"
                   : "Operations Dashboard"}
               </h1>
-              <p className="text-[11px] font-semibold text-emerald-100/90 sm:text-xs">
+              <p className="text-[11px] font-medium text-[#FFF7EF]/90 sm:text-xs">
+                {user?.name ? `Welcome back, ${user.name} · ` : ""}
                 {isOwner
                   ? "Jharanai Farm · Business Performance & KPIs"
                   : isWorker
@@ -223,14 +224,13 @@ export function FarmDashboard({
                 <span>Syncing data...</span>
               </div>
             )}
-            {/* Owner: Business Analytics button; Worker & Manager: Quick Record Milk */}
             {isOwner ? (
               <Button
                 size="sm"
                 onClick={() => onNavigateModule("analytics")}
-                className="h-9 gap-1.5 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 px-3 text-xs font-black shadow-md transition-transform active:scale-95"
+                className="h-9 gap-1.5 rounded-xl bg-white text-[#C77C12] hover:bg-[#FFF7EF] px-3 text-xs font-bold shadow-sm transition-transform active:scale-95"
               >
-                <BarChart3 className="size-3.5 stroke-[2.5]" />
+                <BarChart3 className="size-3.5 stroke-[2.2]" />
                 <span className="hidden sm:inline">Farm Analytics</span>
                 <span className="sm:hidden">Analytics</span>
               </Button>
@@ -238,9 +238,9 @@ export function FarmDashboard({
               <Button
                 size="sm"
                 onClick={() => onOpenQuickAdd("record-milk")}
-                className="h-9 gap-1.5 rounded-xl bg-white text-emerald-800 hover:bg-emerald-50 px-3 text-xs font-black shadow-md transition-transform active:scale-95"
+                className="h-9 gap-1.5 rounded-xl bg-white text-[#C77C12] hover:bg-[#FFF7EF] px-3 text-xs font-bold shadow-sm transition-transform active:scale-95"
               >
-                <Plus className="size-3.5 stroke-[3]" />
+                <Plus className="size-3.5 stroke-[2.5]" />
                 <span className="hidden sm:inline">Record Milk</span>
                 <span className="sm:hidden">Log</span>
               </Button>
@@ -254,19 +254,19 @@ export function FarmDashboard({
           <button
             type="button"
             onClick={() => onNavigateModule("milking")}
-            className="flex flex-col items-center rounded-2xl bg-white p-2.5 sm:p-3.5 text-center shadow-md border border-white/60 transition-transform active:scale-[0.98] hover:scale-[1.01]"
+            className="flex flex-col items-center rounded-2xl bg-white p-2.5 sm:p-3.5 text-center shadow-sm border border-[#ECE7E0] transition-transform active:scale-[0.98] hover:scale-[1.01]"
           >
-            <div className="grid size-8 sm:size-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">
-              <TrendingUp className="size-4.5 sm:size-5 stroke-[2.5]" />
+            <div className="grid size-8 sm:size-9 place-items-center rounded-full bg-[#FFF0D7] text-[#D49A22]">
+              <TrendingUp className="size-4.5 sm:size-5 stroke-[2.2]" />
             </div>
-            <p className="mt-1.5 text-[9px] sm:text-[11px] font-bold text-slate-500 leading-tight">
-              Milk Production:
+            <p className="mt-1.5 text-[10px] sm:text-xs font-semibold text-[#738087] leading-tight">
+              Milk Production
             </p>
-            <p className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
+            <p className="text-xs sm:text-sm font-bold text-[#18343B] leading-tight">
               {todayTotalMilk > 0 ? `${todayTotalMilk.toFixed(1)} Ltr` : "0.0 Ltr"}
             </p>
-            <span className="text-[8px] sm:text-[10px] font-extrabold text-emerald-600 leading-tight">
-              (Today)
+            <span className="text-[9px] sm:text-[10px] font-semibold text-[#21875D] leading-tight">
+              Today
             </span>
           </button>
 
@@ -274,23 +274,23 @@ export function FarmDashboard({
           <button
             type="button"
             onClick={() => onNavigateModule("health")}
-            className="flex flex-col items-center rounded-2xl bg-white p-2.5 sm:p-3.5 text-center shadow-md border border-white/60 transition-transform active:scale-[0.98] hover:scale-[1.01]"
+            className="flex flex-col items-center rounded-2xl bg-white p-2.5 sm:p-3.5 text-center shadow-sm border border-[#ECE7E0] transition-transform active:scale-[0.98] hover:scale-[1.01]"
           >
-            <div className="relative grid size-8 sm:size-9 place-items-center rounded-xl bg-rose-500/15 text-rose-600">
-              <HeartPulse className="size-4.5 sm:size-5 stroke-[2.5]" />
+            <div className="relative grid size-8 sm:size-9 place-items-center rounded-full bg-[#FBE5EB] text-[#D85C78]">
+              <HeartPulse className="size-4.5 sm:size-5 stroke-[2.2]" />
               {urgentAlerts.length > 0 && (
-                <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-rose-600 text-[8px] font-black text-white flex items-center justify-center ring-2 ring-white">
+                <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-[#D94B55] text-[8px] font-bold text-white flex items-center justify-center ring-2 ring-white">
                   !
                 </span>
               )}
             </div>
-            <p className="mt-1.5 text-[9px] sm:text-[11px] font-bold text-slate-500 leading-tight">
-              Herd Health:
+            <p className="mt-1.5 text-[10px] sm:text-xs font-semibold text-[#738087] leading-tight">
+              Herd Health
             </p>
-            <p className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
-              {animals.length} Active /
+            <p className="text-xs sm:text-sm font-bold text-[#18343B] leading-tight">
+              {animals.length} Active
             </p>
-            <span className="text-[8px] sm:text-[10px] font-extrabold text-rose-600 leading-tight">
+            <span className="text-[9px] sm:text-[10px] font-semibold text-[#D85C78] leading-tight">
               {urgentAlerts.length} Alerts
             </span>
           </button>
@@ -298,69 +298,73 @@ export function FarmDashboard({
           {/* Card 3: Feed Stock */}
           <button
             type="button"
-            onClick={() => onNavigateModule("feeding")}
-            className="flex flex-col items-center rounded-2xl bg-white p-2.5 sm:p-3.5 text-center shadow-md border border-white/60 transition-transform active:scale-[0.98] hover:scale-[1.01]"
+            onClick={() => onNavigateModule("stock")}
+            className="flex flex-col items-center rounded-2xl bg-white p-2.5 sm:p-3.5 text-center shadow-sm border border-[#ECE7E0] transition-transform active:scale-[0.98] hover:scale-[1.01]"
           >
-            <div className="grid size-8 sm:size-9 place-items-center rounded-xl bg-amber-500/15 text-amber-700">
-              <Package className="size-4.5 sm:size-5 stroke-[2.5]" />
+            <div className="grid size-8 sm:size-9 place-items-center rounded-full bg-[#E5E2FA] text-[#8173C8]">
+              <Package className="size-4.5 sm:size-5 stroke-[2.2]" />
             </div>
-            <p className="mt-1.5 text-[9px] sm:text-[11px] font-bold text-slate-500 leading-tight">
-              Feed Stock:
+            <p className="mt-1.5 text-[10px] sm:text-xs font-semibold text-[#738087] leading-tight">
+              Feed Stock
             </p>
-            <p className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
+            <p className="text-xs sm:text-sm font-bold text-[#18343B] leading-tight">
               {stockItems.length > 0 ? `${feedStockPercent}% Full` : "0%"}
             </p>
-            <span className="text-[8px] sm:text-[10px] font-bold text-slate-500 leading-tight">
+            <span className="text-[9px] sm:text-[10px] font-semibold text-[#8173C8] leading-tight">
               Silo Status
             </span>
           </button>
         </div>
       </div>
 
-      {/* 3. FOUR PRIMARY MODULES GRID (Section 1 Core Focus: 2x2 on Mobile, 4-Col on Desktop) */}
+      {/* 3. FOUR PRIMARY MODULES GRID */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[#738087]">
             Primary Farm Operations
           </h2>
           <button
             type="button"
             onClick={() => onNavigateModule("more")}
-            className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#C77C12] hover:text-[#E99A20]"
           >
             More Modules <ChevronRight className="size-3.5" />
           </button>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-          {PRIMARY_FOUR_MODULES.map((mod) => {
+          {PRIMARY_FOUR_MODULES.map((mod, idx) => {
             const Icon = mod.icon;
+            const iconTints = [
+              "bg-[#FCE0C9] text-[#E99A20]",
+              "bg-[#FFF0D7] text-[#D49A22]",
+              "bg-[#E5E2FA] text-[#8173C8]",
+              "bg-[#E6F1FA] text-[#4389BB]",
+            ];
+            const tint = iconTints[idx % iconTints.length];
             return (
               <button
                 key={mod.id}
                 type="button"
                 onClick={() => onNavigateModule(mod.id)}
-                className="group flex min-h-[155px] sm:min-h-[175px] flex-col items-center justify-center rounded-3xl border border-slate-100 bg-white p-4 text-center shadow-xs transition-all hover:scale-[1.02] hover:shadow-md hover:border-emerald-500/30 active:scale-[0.98] dark:border-border/70 dark:bg-card"
+                className="group flex min-h-[155px] sm:min-h-[175px] flex-col items-center justify-center rounded-[20px] border border-[#ECE7E0] bg-white p-4 text-center shadow-xs transition-all hover:scale-[1.01] hover:shadow-md hover:border-[#F2A928] active:scale-[0.98]"
               >
-                {/* Large Distinct Blue/Navy Slate Centered Icon */}
-                <div className="grid size-16 place-items-center rounded-2xl bg-slate-50 group-hover:bg-emerald-50/70 dark:bg-muted/40 transition-colors">
+                <div className={`grid size-14 place-items-center rounded-full ${tint} transition-transform group-hover:scale-105`}>
                   {mod.isCustomIcon ? (
-                    <CowIcon className="size-10 text-[#1e4d7b] group-hover:text-emerald-700 transition-colors" />
+                    <CowIcon className="size-8" />
                   ) : (
-                    <Icon className="size-9 text-[#1e4d7b] group-hover:text-emerald-700 stroke-[2] transition-colors" />
+                    <Icon className="size-7 stroke-[2]" />
                   )}
                 </div>
 
-                {/* Module Title */}
-                <p className="mt-3 text-sm font-black text-slate-900 dark:text-foreground leading-tight group-hover:text-emerald-700 transition-colors">
+                <p className="mt-3 text-sm font-bold text-[#18343B] leading-tight group-hover:text-[#C77C12] transition-colors">
                   {mod.name}
                 </p>
 
-                {/* Brief Subtitle & Badge */}
-                <span className="mt-1 inline-block rounded-full bg-secondary/80 px-2 py-0.5 text-[10px] font-bold text-secondary-foreground truncate max-w-[130px]">
+                <span className="mt-1.5 inline-block rounded-full bg-[#FFF7EF] border border-[#ECE7E0] px-2.5 py-0.5 text-[10px] font-semibold text-[#C77C12] truncate max-w-[140px]">
                   {mod.badge}
                 </span>
-                <p className="mt-1 text-[10px] text-muted-foreground line-clamp-1 hidden sm:block">
+                <p className="mt-1 text-[10px] text-[#738087] line-clamp-1 hidden sm:block">
                   {mod.subtitle}
                 </p>
               </button>
@@ -372,39 +376,39 @@ export function FarmDashboard({
       {/* 4. DEDICATED MORE MODULES ACCESS BANNER */}
       <div
         onClick={() => onNavigateModule("more")}
-        className="flex items-center justify-between rounded-2xl border border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/20 p-3 sm:p-3.5 hover:bg-emerald-50 cursor-pointer transition-all shadow-xs"
+        className="flex items-center justify-between rounded-[18px] border border-[#ECE7E0] bg-[#FFF0D7]/65 p-3 sm:p-3.5 hover:bg-[#FFF0D7] cursor-pointer transition-all shadow-xs"
       >
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-600/15 text-emerald-800 dark:text-emerald-300">
+          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#FCE0C9] text-[#C77C12]">
             <Layers className="size-4.5" />
           </span>
           <div className="min-w-0">
-            <p className="text-xs sm:text-sm font-black text-foreground truncate">
+            <p className="text-xs sm:text-sm font-bold text-[#18343B] truncate">
               Explore Secondary Modules & Tools
             </p>
-            <p className="text-[10px] sm:text-[11px] text-muted-foreground truncate">
+            <p className="text-[10px] sm:text-[11px] text-[#738087] truncate">
               Veterinary, Fodder Fields, Stock Storage, Tanker Delivery & Certified Reports
             </p>
           </div>
         </div>
 
-        <span className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-black text-white shrink-0 shadow-xs">
+        <span className="inline-flex items-center gap-1 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] px-3 py-1.5 text-xs font-semibold text-white shrink-0 shadow-xs">
           View All <ChevronRight className="size-3.5" />
         </span>
       </div>
 
-      {/* 5. COMPACT CRITICAL ALERT SECTION (Only when urgent alerts exist) */}
+      {/* 5. COMPACT CRITICAL ALERT SECTION */}
       {urgentAlerts.length > 0 && (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-3 sm:p-4 shadow-xs">
+        <div className="flex items-center justify-between gap-3 rounded-[18px] border border-[#D94B55]/30 bg-[#FBE5EB]/60 p-3 sm:p-4 shadow-xs">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="grid size-8 sm:size-9 shrink-0 place-items-center rounded-xl bg-destructive/15 text-destructive">
+            <span className="grid size-8 sm:size-9 shrink-0 place-items-center rounded-full bg-[#D94B55]/15 text-[#D94B55]">
               <AlertTriangle className="size-4.5" />
             </span>
             <div className="min-w-0">
-              <p className="text-xs sm:text-sm font-extrabold text-foreground truncate">
+              <p className="text-xs sm:text-sm font-bold text-[#18343B] truncate">
                 {urgentAlerts[0]?.title}
               </p>
-              <p className="text-[10px] sm:text-xs text-muted-foreground truncate">
+              <p className="text-[10px] sm:text-xs text-[#738087] truncate">
                 {urgentAlerts[0]?.subtitle}
               </p>
             </div>
@@ -413,30 +417,30 @@ export function FarmDashboard({
           <Button
             size="sm"
             onClick={() => onNavigateModule("health")}
-            className="shrink-0 h-8 rounded-xl bg-destructive text-white hover:bg-destructive/90 text-xs font-bold px-3"
+            className="shrink-0 h-8 rounded-xl bg-[#D94B55] text-white hover:bg-[#b83b44] text-xs font-semibold px-3"
           >
             Review
           </Button>
         </div>
       )}
 
-      {/* 6. STREAMLINED OPERATIONAL PREVIEWS (Latest Milk Records + Upcoming Calvings) */}
+      {/* 6. STREAMLINED OPERATIONAL PREVIEWS */}
       <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
         {/* Latest Milk Logs Preview */}
-        <div className="rounded-2xl sm:rounded-3xl border border-slate-100 bg-white p-3.5 sm:p-4 shadow-xs dark:border-border/60 dark:bg-card space-y-2.5">
-          <div className="flex items-center justify-between border-b border-border/50 pb-2">
+        <div className="rounded-[20px] border border-[#ECE7E0] bg-white p-3.5 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex items-center justify-between border-b border-[#ECE7E0] pb-2">
             <div>
-              <h2 className="text-xs sm:text-sm font-black text-foreground">
+              <h2 className="text-xs sm:text-sm font-bold text-[#18343B]">
                 Latest Milking Logs
               </h2>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[10px] text-[#738087]">
                 Recent individual cow yields
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigateModule("milking")}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 hover:text-emerald-800 dark:text-emerald-400"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C77C12] hover:text-[#E99A20]"
             >
               View all <ChevronRight className="size-3" />
             </button>
@@ -446,27 +450,27 @@ export function FarmDashboard({
             {recentMilk.slice(0, 3).map((rec) => (
               <div
                 key={rec.id}
-                className="flex items-center justify-between rounded-xl bg-slate-50/70 dark:bg-muted/30 p-2 text-xs"
+                className="flex items-center justify-between rounded-xl bg-[#FAF7F2] border border-[#ECE7E0]/60 p-2.5 text-xs"
               >
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sky-500/15 text-sky-800 font-extrabold text-[11px]">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#FFF0D7] text-[#D49A22]">
                     <CowIcon className="size-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="font-extrabold text-foreground truncate">
+                    <p className="font-bold text-[#18343B] truncate">
                       Cow #{rec.tag}
                     </p>
-                    <p className="text-[9px] text-muted-foreground truncate">
+                    <p className="text-[10px] text-[#738087] truncate">
                       {rec.session} round
                     </p>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0">
-                  <p className="text-xs font-black text-foreground">
+                  <p className="text-xs font-bold text-[#21875D]">
                     {rec.litres.toFixed(1)} L
                   </p>
-                  <p className="text-[9px] text-muted-foreground">{rec.recordedAt}</p>
+                  <p className="text-[9px] text-[#738087]">{rec.recordedAt}</p>
                 </div>
               </div>
             ))}
@@ -474,20 +478,20 @@ export function FarmDashboard({
         </div>
 
         {/* Upcoming Calvings Preview */}
-        <div className="rounded-2xl sm:rounded-3xl border border-slate-100 bg-white p-3.5 sm:p-4 shadow-xs dark:border-border/60 dark:bg-card space-y-2.5">
-          <div className="flex items-center justify-between border-b border-border/50 pb-2">
+        <div className="rounded-[20px] border border-[#ECE7E0] bg-white p-3.5 sm:p-4 shadow-xs space-y-2.5">
+          <div className="flex items-center justify-between border-b border-[#ECE7E0] pb-2">
             <div>
-              <h2 className="text-xs sm:text-sm font-black text-foreground">
+              <h2 className="text-xs sm:text-sm font-bold text-[#18343B]">
                 Upcoming Calvings
               </h2>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-[10px] text-[#738087]">
                 Gestation & calving schedule
               </p>
             </div>
             <button
               type="button"
               onClick={() => onNavigateModule("animals")}
-              className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700 hover:text-amber-800 dark:text-amber-400"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#C77C12] hover:text-[#E99A20]"
             >
               View herd <ChevronRight className="size-3" />
             </button>
@@ -501,17 +505,17 @@ export function FarmDashboard({
                 <div
                   key={cow.id}
                   onClick={() => onSelectAnimal(cow)}
-                  className="flex items-center justify-between rounded-xl border border-amber-500/20 bg-amber-50/50 dark:bg-amber-950/20 p-2 cursor-pointer transition-all hover:bg-amber-50"
+                  className="flex items-center justify-between rounded-xl border border-[#ECE7E0] bg-[#FFF7EF] p-2.5 cursor-pointer transition-all hover:bg-[#FFF0D7]"
                 >
                   <div className="min-w-0 pr-1">
-                    <p className="text-xs font-extrabold text-foreground truncate">
+                    <p className="text-xs font-bold text-[#18343B] truncate">
                       Cow #{cow.tag}
                     </p>
-                    <p className="text-[9px] text-muted-foreground truncate">
+                    <p className="text-[10px] text-[#738087] truncate">
                       Pen: {cow.pen} · {cow.breed}
                     </p>
                   </div>
-                  <span className="rounded-md bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-black text-amber-900 dark:text-amber-200 shrink-0">
+                  <span className="rounded-full bg-[#FCE0C9] px-2 py-0.5 text-[10px] font-semibold text-[#C77C12] shrink-0">
                     Due {cow.dueDate}
                   </span>
                 </div>

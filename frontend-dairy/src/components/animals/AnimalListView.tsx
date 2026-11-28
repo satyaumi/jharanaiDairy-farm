@@ -252,7 +252,7 @@ export function AnimalListView({
               variant="outline"
               size="sm"
               onClick={() => setImportModalOpen(true)}
-              className="h-10 gap-1.5 rounded-xl text-xs font-bold border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20"
+              className="h-10 gap-1.5 rounded-xl text-xs font-semibold border-[#ECE7E0] bg-[#FFF0D7] text-[#C77C12] hover:bg-[#FCE0C9]"
             >
               <UploadCloud className="size-3.5" />
               Import Records
@@ -262,7 +262,7 @@ export function AnimalListView({
           {onAddNew && (
             <Button
               onClick={onAddNew}
-              className="h-10 gap-2 rounded-xl bg-emerald-600 px-4 text-xs sm:text-sm font-extrabold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-700 active:scale-95"
+              className="h-10 gap-2 rounded-xl bg-[#E99A20] px-4 text-xs sm:text-sm font-semibold text-white shadow-sm hover:bg-[#C77C12] active:scale-95"
             >
               <Plus className="size-4 stroke-[2.5]" />
               Add Animal to Herd
@@ -272,14 +272,14 @@ export function AnimalListView({
       </div>
 
       {/* Sub-navigation Tabs: Herd Inventory vs Milk Performance Groups */}
-      <div className="flex border-b border-border/80 pb-2 gap-2">
+      <div className="flex border-b border-[#ECE7E0] pb-2 gap-2">
         <button
           type="button"
           onClick={() => setActiveTab("inventory")}
-          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeTab === "inventory"
-              ? "bg-emerald-600 text-white shadow-xs font-black"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+              ? "bg-[#E99A20] text-white shadow-xs font-bold"
+              : "text-[#738087] hover:text-[#18343B] hover:bg-[#FFF7EF]"
           }`}
         >
           <ListFilter className="size-3.5" />
@@ -289,10 +289,10 @@ export function AnimalListView({
         <button
           type="button"
           onClick={() => setActiveTab("performance")}
-          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all ${
+          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeTab === "performance"
-              ? "bg-emerald-600 text-white shadow-xs font-black"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
+              ? "bg-[#E99A20] text-white shadow-xs font-bold"
+              : "text-[#738087] hover:text-[#18343B] hover:bg-[#FFF7EF]"
           }`}
         >
           <Award className="size-3.5" />
@@ -310,113 +310,113 @@ export function AnimalListView({
       ) : (
         <>
           {/* Summary KPI Cards for Quick Farm Understanding */}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             <button
               type="button"
               onClick={() => setActiveFilter("Active")}
-              className={`rounded-2xl border p-3 text-left transition-all ${
+              className={`rounded-[18px] border p-3.5 text-left transition-all ${
                 activeFilter === "Active"
-                  ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/20 dark:bg-emerald-950/40"
-                  : "border-border/70 bg-card/60 hover:bg-card"
+                  ? "border-[#E99A20] bg-[#FCE0C9]/80 ring-2 ring-[#F2A928]/25"
+                  : "border-[#ECE7E0] bg-white hover:bg-[#FFF7EF]"
               }`}
             >
-              <p className="text-[10px] font-bold uppercase text-muted-foreground">
+              <p className="text-[10px] font-semibold uppercase text-[#738087]">
                 Active Herd
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
+              <p className="mt-1 text-2xl font-bold text-[#C77C12]">
                 {activeCount}
               </p>
-              <p className="text-[10px] text-muted-foreground">In daily operations</p>
+              <p className="text-[10px] text-[#738087]">In daily operations</p>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveFilter("Lactating")}
-              className={`rounded-2xl border p-3 text-left transition-all ${
+              className={`rounded-[18px] border p-3.5 text-left transition-all ${
                 activeFilter === "Lactating"
-                  ? "border-sky-600 bg-sky-50/80 ring-2 ring-sky-500/20 dark:bg-sky-950/40"
-                  : "border-border/70 bg-card/60 hover:bg-card"
+                  ? "border-[#D49A22] bg-[#FFF0D7] ring-2 ring-[#F2A928]/25"
+                  : "border-[#ECE7E0] bg-white hover:bg-[#FFF7EF]"
               }`}
             >
-              <p className="text-[10px] font-bold uppercase text-muted-foreground">
+              <p className="text-[10px] font-semibold uppercase text-[#738087]">
                 Lactating
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-sky-700 dark:text-sky-300">
+              <p className="mt-1 text-2xl font-bold text-[#D49A22]">
                 {lactatingCount}
               </p>
-              <p className="text-[10px] text-muted-foreground">In daily milking</p>
+              <p className="text-[10px] text-[#738087]">In daily milking</p>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveFilter("Pregnant")}
-              className={`rounded-2xl border p-3 text-left transition-all ${
+              className={`rounded-[18px] border p-3.5 text-left transition-all ${
                 activeFilter === "Pregnant"
-                  ? "border-amber-600 bg-amber-50/80 ring-2 ring-amber-500/20 dark:bg-amber-950/40"
-                  : "border-border/70 bg-card/60 hover:bg-card"
+                  ? "border-[#8173C8] bg-[#E5E2FA] ring-2 ring-[#8173C8]/25"
+                  : "border-[#ECE7E0] bg-white hover:bg-[#FFF7EF]"
               }`}
             >
-              <p className="text-[10px] font-bold uppercase text-muted-foreground">
+              <p className="text-[10px] font-semibold uppercase text-[#738087]">
                 Pregnant
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-amber-700 dark:text-amber-300">
+              <p className="mt-1 text-2xl font-bold text-[#8173C8]">
                 {pregnantCount}
               </p>
-              <p className="text-[10px] text-muted-foreground">Calving ahead</p>
+              <p className="text-[10px] text-[#738087]">Calving ahead</p>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveFilter("Calves")}
-              className={`rounded-2xl border p-3 text-left transition-all ${
+              className={`rounded-[18px] border p-3.5 text-left transition-all ${
                 activeFilter === "Calves"
-                  ? "border-teal-600 bg-teal-50/80 ring-2 ring-teal-500/20 dark:bg-teal-950/40"
-                  : "border-border/70 bg-card/60 hover:bg-card"
+                  ? "border-[#4389BB] bg-[#E6F1FA] ring-2 ring-[#4389BB]/25"
+                  : "border-[#ECE7E0] bg-white hover:bg-[#FFF7EF]"
               }`}
             >
-              <p className="text-[10px] font-bold uppercase text-muted-foreground">
+              <p className="text-[10px] font-semibold uppercase text-[#738087]">
                 Calves
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-teal-700 dark:text-teal-300">
+              <p className="mt-1 text-2xl font-bold text-[#4389BB]">
                 {calvesCount}
               </p>
-              <p className="text-[10px] text-muted-foreground">Young stock</p>
+              <p className="text-[10px] text-[#738087]">Young stock</p>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveFilter("Sick")}
-              className={`rounded-2xl border p-3 text-left transition-all ${
+              className={`rounded-[18px] border p-3.5 text-left transition-all ${
                 activeFilter === "Sick"
-                  ? "border-destructive bg-destructive/10 ring-2 ring-destructive/20"
-                  : "border-border/70 bg-card/60 hover:bg-card"
+                  ? "border-[#D94B55] bg-[#FBE5EB] ring-2 ring-[#D94B55]/25"
+                  : "border-[#ECE7E0] bg-white hover:bg-[#FFF7EF]"
               }`}
             >
-              <p className="text-[10px] font-bold uppercase text-muted-foreground">
+              <p className="text-[10px] font-semibold uppercase text-[#738087]">
                 Sick / Check
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-destructive">
+              <p className="mt-1 text-2xl font-bold text-[#D94B55]">
                 {sickCount}
               </p>
-              <p className="text-[10px] text-destructive/80 font-bold">Needs care</p>
+              <p className="text-[10px] text-[#D85C78] font-semibold">Needs care</p>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveFilter("All")}
-              className={`rounded-2xl border p-3 text-left transition-all ${
+              className={`rounded-[18px] border p-3.5 text-left transition-all ${
                 activeFilter === "All"
-                  ? "border-purple-600 bg-purple-50/80 ring-2 ring-purple-500/20 dark:bg-purple-950/40"
-                  : "border-border/70 bg-card/60 hover:bg-card"
+                  ? "border-[#E99A20] bg-[#FFF0D7] ring-2 ring-[#F2A928]/25"
+                  : "border-[#ECE7E0] bg-white hover:bg-[#FFF7EF]"
               }`}
             >
-              <p className="text-[10px] font-bold uppercase text-muted-foreground">
+              <p className="text-[10px] font-semibold uppercase text-[#738087]">
                 All Records
               </p>
-              <p className="mt-1 text-2xl font-extrabold text-foreground">
+              <p className="mt-1 text-2xl font-bold text-[#18343B]">
                 {totalCount}
               </p>
-              <p className="text-[10px] text-muted-foreground">{inactiveCount} Inactive</p>
+              <p className="text-[10px] text-[#738087]">{inactiveCount} Inactive</p>
             </button>
           </div>
 
@@ -472,10 +472,10 @@ export function AnimalListView({
                   size="sm"
                   variant={activeFilter === item ? "default" : "outline"}
                   onClick={() => setActiveFilter(item)}
-                  className={`h-9 shrink-0 rounded-xl px-3 text-xs font-bold ${
+                  className={`h-9 shrink-0 rounded-xl px-3 text-xs font-semibold ${
                     activeFilter === item
-                      ? "bg-emerald-600 text-white"
-                      : "bg-background/60 hover:bg-background"
+                      ? "bg-[#E99A20] hover:bg-[#C77C12] text-white"
+                      : "bg-white border-[#ECE7E0] text-[#18343B] hover:bg-[#FFF0D7]"
                   }`}
                 >
                   {item}
@@ -528,27 +528,27 @@ export function AnimalListView({
                         }
                       }}
                       aria-label={`View Cow #${animal.tag} profile`}
-                      className={`group flex flex-col gap-2 rounded-2xl border p-3.5 transition-all cursor-pointer select-none active:scale-[0.985] hover:shadow-md ${
+                      className={`group flex flex-col gap-2 rounded-[18px] border p-3.5 transition-all cursor-pointer select-none active:scale-[0.985] hover:shadow-md ${
                         isInactive
-                          ? "border-muted bg-muted/20 opacity-85"
+                          ? "border-[#ECE7E0] bg-[#FAF7F2] opacity-85"
                           : isSick
-                          ? "border-destructive/30 bg-destructive/5 hover:border-destructive/50"
-                          : "border-border/70 bg-card/70 hover:border-emerald-500/50 hover:bg-card"
+                          ? "border-[#D94B55]/40 bg-[#FBE5EB]/50 hover:border-[#D94B55]"
+                          : "border-[#ECE7E0] bg-white hover:border-[#E99A20]"
                       }`}
                     >
                       {/* Top Line: Tag, Name & Health/Lifecycle Status */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 transition-transform group-hover:scale-105">
+                          <div className="grid size-9 shrink-0 place-items-center rounded-full bg-[#FCE0C9] text-[#E99A20] transition-transform group-hover:scale-105">
                             <CowIcon className="size-6" />
                           </div>
                           <div className="min-w-0">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="font-black text-emerald-800 dark:text-emerald-300 text-sm bg-emerald-500/15 px-2 py-0.5 rounded-lg">
+                              <span className="font-bold text-[#C77C12] text-sm bg-[#FFF0D7] px-2 py-0.5 rounded-lg">
                                 Cow #{animal.tag}
                               </span>
                             </div>
-                            <p className="truncate text-[11px] text-muted-foreground">
+                            <p className="truncate text-[11px] text-[#738087]">
                               {animal.breed} · {calculateAgeFromDob(animal.birthDate, animal.age)} · {animal.pen || "Unassigned"}
                             </p>
                           </div>
@@ -556,12 +556,12 @@ export function AnimalListView({
 
                         <div className="flex flex-col items-end gap-1 shrink-0">
                           <span
-                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${
                               isInactive
-                                ? "bg-muted text-muted-foreground"
+                                ? "bg-muted text-[#738087]"
                                 : animal.status === "Healthy"
-                                ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
-                                : "bg-destructive/15 text-destructive"
+                                ? "bg-[#E6F3EB] text-[#21875D]"
+                                : "bg-[#FBE5EB] text-[#D94B55]"
                             }`}
                           >
                             {animal.lifecycleStatus || animal.status}
@@ -570,21 +570,21 @@ export function AnimalListView({
                       </div>
 
                       {/* Middle Line: Lactation / Breeding Info */}
-                      <div className="flex items-center justify-between rounded-xl bg-background/50 px-3 py-2 text-xs">
+                      <div className="flex items-center justify-between rounded-xl bg-[#FAF7F2] px-3 py-2 text-xs">
                         <div>
-                          <span className="text-[10px] font-bold uppercase text-muted-foreground">
+                          <span className="text-[10px] font-semibold uppercase text-[#738087]">
                             Status & Group
                           </span>
-                          <p className="font-bold text-foreground">
+                          <p className="font-bold text-[#18343B]">
                             {animal.milkingStatus || animal.type} {animal.milkingGroup ? `· Group ${animal.milkingGroup}` : ""}
                           </p>
                         </div>
 
                         <div className="text-right">
-                          <span className="text-[10px] font-bold uppercase text-muted-foreground">
+                          <span className="text-[10px] font-semibold uppercase text-[#738087]">
                             Today's Yield
                           </span>
-                          <p className="font-extrabold text-emerald-700 dark:text-emerald-400">
+                          <p className="font-bold text-[#21875D]">
                             {animal.yield > 0 ? `${animal.yield.toFixed(1)} L` : "0 L"}
                           </p>
                         </div>
@@ -652,11 +652,11 @@ export function AnimalListView({
               </div>
 
               {/* 2. DESKTOP / TABLET RESPONSIVE TABLE VIEW */}
-              <div className="farm-glass hidden overflow-hidden rounded-3xl md:block">
+              <div className="hidden overflow-hidden rounded-[20px] border border-[#ECE7E0] bg-white shadow-xs md:block">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-border/80 bg-muted/30 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                      <tr className="border-b border-[#ECE7E0] bg-[#FFF7EF] text-[11px] font-bold uppercase tracking-wider text-[#738087]">
                         <th className="px-4 py-3.5">Cow Number</th>
                         <th className="px-4 py-3.5">Breed & Age</th>
                         <th className="px-4 py-3.5">Herd Group</th>
@@ -666,14 +666,14 @@ export function AnimalListView({
                         <th className="px-4 py-3.5 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-border/60">
+                    <tbody className="divide-y divide-[#ECE7E0]">
                       {paginatedAnimals.map((animal) => {
                         const isInactive = animal.active === false;
                         return (
                           <tr
                             key={animal.id}
-                            className={`transition-colors hover:bg-background/60 ${
-                              isInactive ? "opacity-75 bg-muted/10" : ""
+                            className={`transition-colors hover:bg-[#FFF7EF]/60 ${
+                              isInactive ? "opacity-75 bg-[#FAF7F2]" : ""
                             }`}
                           >
                             <td
@@ -681,31 +681,31 @@ export function AnimalListView({
                               className="px-4 py-3.5 cursor-pointer"
                             >
                               <div className="flex items-center gap-2.5">
-                                <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-[#FCE0C9] text-[#E99A20]">
                                   <CowIcon className="size-6" />
                                 </span>
                                 <div>
-                                  <p className="font-black text-emerald-800 dark:text-emerald-300 text-sm">
+                                  <p className="font-bold text-[#C77C12] text-sm">
                                     Cow #{animal.tag}
                                   </p>
                                 </div>
                               </div>
                             </td>
                             <td className="px-4 py-3.5">
-                              <p className="font-semibold text-foreground">
+                              <p className="font-semibold text-[#18343B]">
                                 {animal.breed}
                               </p>
-                              <p className="text-[11px] text-muted-foreground">
+                              <p className="text-[11px] text-[#738087]">
                                 {calculateAgeFromDob(animal.birthDate, animal.age)}
                               </p>
                             </td>
                             <td className="px-4 py-3.5">
                               <div className="flex flex-col gap-0.5">
-                                <span className="rounded-full bg-secondary/80 px-2 py-0.5 text-[11px] font-semibold text-secondary-foreground inline-block w-fit">
+                                <span className="rounded-full bg-[#FFF0D7] px-2.5 py-0.5 text-[11px] font-semibold text-[#C77C12] inline-block w-fit">
                                   {animal.milkingStatus || animal.type}
                                 </span>
                                 {animal.milkingGroup && (
-                                  <span className="text-[10px] font-extrabold text-muted-foreground">
+                                  <span className="text-[10px] font-bold text-[#738087]">
                                     Group {animal.milkingGroup}
                                   </span>
                                 )}
@@ -713,27 +713,27 @@ export function AnimalListView({
                             </td>
                             <td className="px-4 py-3.5">
                               <span
-                                className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                                   isInactive
-                                    ? "bg-muted text-muted-foreground"
+                                    ? "bg-muted text-[#738087]"
                                     : animal.status === "Healthy"
-                                    ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
-                                    : "bg-destructive/15 text-destructive"
+                                    ? "bg-[#E6F3EB] text-[#21875D]"
+                                    : "bg-[#FBE5EB] text-[#D94B55]"
                                 }`}
                               >
                                 {animal.lifecycleStatus || animal.status}
                               </span>
                             </td>
-                            <td className="px-4 py-3.5 font-medium text-foreground">
+                            <td className="px-4 py-3.5 font-medium text-[#18343B]">
                               {animal.pen || "—"}
                             </td>
-                            <td className="px-4 py-3.5 text-right font-extrabold text-foreground text-sm">
+                            <td className="px-4 py-3.5 text-right font-bold text-[#18343B] text-sm">
                               {animal.yield > 0 ? (
-                                <span className="text-emerald-700 dark:text-emerald-400">
+                                <span className="text-[#21875D]">
                                   {animal.yield.toFixed(1)} L
                                 </span>
                               ) : (
-                                <span className="text-muted-foreground">—</span>
+                                <span className="text-[#738087]">—</span>
                               )}
                             </td>
                             <td className="px-4 py-3.5 text-right">
@@ -743,7 +743,7 @@ export function AnimalListView({
                                     variant="outline"
                                     size="sm"
                                     onClick={() => onEditAnimal(animal)}
-                                    className="h-8 rounded-xl px-2.5 text-xs font-bold border-border/80"
+                                    className="h-8 rounded-xl px-2.5 text-xs font-semibold border-[#ECE7E0] bg-[#FAF7F2] text-[#18343B] hover:bg-[#FFF0D7]"
                                   >
                                     <Edit3 className="size-3 mr-1" />
                                     Edit
@@ -754,7 +754,7 @@ export function AnimalListView({
                                     variant="outline"
                                     size="sm"
                                     onClick={() => setAnimalToDelete(animal)}
-                                    className="h-8 rounded-xl px-2.5 text-xs font-bold text-destructive hover:bg-destructive/10 border-destructive/30"
+                                    className="h-8 rounded-xl px-2.5 text-xs font-semibold text-[#D94B55] hover:bg-[#FBE5EB] border-[#D94B55]/30"
                                     title="Delete Animal (Management Only)"
                                   >
                                     <Trash2 className="size-3 mr-1" />
@@ -765,7 +765,7 @@ export function AnimalListView({
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => onSelectAnimal(animal)}
-                                  className="h-8 rounded-xl px-2.5 text-xs font-bold text-primary hover:bg-primary/10"
+                                  className="h-8 rounded-xl px-2.5 text-xs font-semibold text-[#C77C12] hover:bg-[#FFF0D7]"
                                 >
                                   View Profile
                                 </Button>

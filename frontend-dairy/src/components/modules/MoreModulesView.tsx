@@ -42,8 +42,8 @@ export function MoreModulesView({
               icon: Award,
               desc: "Automated classification of cows into Groups A, B, C, D, E, F",
               badge: "Grades A–F",
-              badgeColor: "bg-emerald-500/15 text-emerald-800",
-              color: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30",
+              badgeColor: "bg-[#FFF0D7] text-[#C77C12]",
+              color: "text-[#C77C12] bg-[#FFF0D7] dark:bg-emerald-950/30",
             },
             {
               id: "production",
@@ -75,8 +75,8 @@ export function MoreModulesView({
               icon: TrendingUp,
               desc: "Official CSV, XLSX, and PDF exports for audits & dairy logs",
               badge: "Audited Sheets",
-              badgeColor: "bg-teal-500/15 text-teal-800",
-              color: "text-teal-700 bg-teal-50 dark:bg-teal-950/30",
+              badgeColor: "bg-[#FBE8CC] text-[#C77C12]",
+              color: "text-[#C77C12] bg-teal-50 dark:bg-teal-950/30",
             },
             {
               id: "alerts",
@@ -84,7 +84,7 @@ export function MoreModulesView({
               icon: ShieldAlert,
               desc: "Critical business alerts, low-stock warnings & owner notifications",
               badge: urgentAlertCount > 0 ? `${urgentAlertCount} Active` : "Clear",
-              badgeColor: urgentAlertCount > 0 ? "bg-rose-500/15 text-rose-700" : "bg-emerald-500/15 text-emerald-800",
+              badgeColor: urgentAlertCount > 0 ? "bg-rose-500/15 text-rose-700" : "bg-[#FFF0D7] text-[#C77C12]",
               color: "text-rose-600 bg-rose-50 dark:bg-rose-950/30",
             },
           ],
@@ -104,8 +104,8 @@ export function MoreModulesView({
               icon: Award,
               desc: "Search by Cow Number, view cow health & performance grades (A–F)",
               badge: "Grades A–F",
-              badgeColor: "bg-emerald-500/15 text-emerald-800",
-              color: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30",
+              badgeColor: "bg-[#FFF0D7] text-[#C77C12]",
+              color: "text-[#C77C12] bg-[#FFF0D7] dark:bg-emerald-950/30",
             },
             {
               id: "health",
@@ -113,7 +113,7 @@ export function MoreModulesView({
               icon: HeartPulse,
               desc: "Log treatments, checkup notes & recovery pen status",
               badge: urgentAlertCount > 0 ? `${urgentAlertCount} Alerts` : "Healthy",
-              badgeColor: urgentAlertCount > 0 ? "bg-rose-500/15 text-rose-700" : "bg-emerald-500/15 text-emerald-800",
+              badgeColor: urgentAlertCount > 0 ? "bg-rose-500/15 text-rose-700" : "bg-[#FFF0D7] text-[#C77C12]",
               color: "text-rose-600 bg-rose-50 dark:bg-rose-950/30",
             },
             {
@@ -160,8 +160,8 @@ export function MoreModulesView({
             icon: CowIcon,
             desc: "Register cows, update lactation & health, archive lifecycle records",
             badge: "Management",
-            badgeColor: "bg-emerald-500/15 text-emerald-800",
-            color: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30",
+            badgeColor: "bg-[#FFF0D7] text-[#C77C12]",
+            color: "text-[#C77C12] bg-[#FFF0D7] dark:bg-emerald-950/30",
             isCustom: true,
           },
           {
@@ -170,8 +170,8 @@ export function MoreModulesView({
             icon: Award,
             desc: "Automated classification of cows into Groups A, B, C, D, E, F",
             badge: "Grades A–F",
-            badgeColor: "bg-emerald-500/15 text-emerald-800",
-            color: "text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30",
+            badgeColor: "bg-[#FFF0D7] text-[#C77C12]",
+            color: "text-[#C77C12] bg-[#FFF0D7] dark:bg-emerald-950/30",
           },
           {
             id: "health",
@@ -179,7 +179,7 @@ export function MoreModulesView({
             icon: HeartPulse,
             desc: "Vaccination logs, treatments, mastitis screening & recovery pen",
             badge: urgentAlertCount > 0 ? `${urgentAlertCount} Alerts` : "Healthy",
-            badgeColor: urgentAlertCount > 0 ? "bg-rose-500/15 text-rose-700" : "bg-emerald-500/15 text-emerald-800",
+            badgeColor: urgentAlertCount > 0 ? "bg-rose-500/15 text-rose-700" : "bg-[#FFF0D7] text-[#C77C12]",
             color: "text-rose-600 bg-rose-50 dark:bg-rose-950/30",
           },
           {
@@ -236,8 +236,8 @@ export function MoreModulesView({
             icon: TrendingUp,
             desc: "Official CSV, XLSX, and PDF exports for audits & dairy logs",
             badge: "CSV / Excel / PDF",
-            badgeColor: "bg-teal-500/15 text-teal-800",
-            color: "text-teal-700 bg-teal-50 dark:bg-teal-950/30",
+            badgeColor: "bg-[#FBE8CC] text-[#C77C12]",
+            color: "text-[#C77C12] bg-teal-50 dark:bg-teal-950/30",
           },
           {
             id: "users",
@@ -259,7 +259,7 @@ export function MoreModulesView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="grid size-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-800 dark:text-emerald-300">
+            <span className="grid size-9 place-items-center rounded-xl bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300">
               <Grid className="size-5" />
             </span>
             <h1 className="text-xl sm:text-2xl font-black text-foreground">
@@ -317,7 +317,7 @@ export function MoreModulesView({
                       key={item.id}
                       type="button"
                       onClick={() => onNavigate(item.id)}
-                      className="group flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-xs transition-all hover:scale-[1.01] hover:shadow-md hover:border-emerald-500/30 active:scale-[0.98] dark:border-border/70 dark:bg-card"
+                      className="group flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-4 text-left shadow-xs transition-all hover:scale-[1.01] hover:shadow-md hover:border-[#E99A20]/30 active:scale-[0.98] dark:border-border/70 dark:bg-card"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <span className={`grid size-11 place-items-center rounded-2xl ${item.color}`}>
@@ -330,10 +330,10 @@ export function MoreModulesView({
 
                       <div className="mt-3">
                         <div className="flex items-center justify-between">
-                          <h3 className="text-sm font-black text-foreground group-hover:text-emerald-700 transition-colors">
+                          <h3 className="text-sm font-black text-foreground group-hover:text-[#C77C12] transition-colors">
                             {item.name}
                           </h3>
-                          <ChevronRight className="size-4 text-muted-foreground group-hover:text-emerald-700 group-hover:translate-x-0.5 transition-all" />
+                          <ChevronRight className="size-4 text-muted-foreground group-hover:text-[#C77C12] group-hover:translate-x-0.5 transition-all" />
                         </div>
                         <p className="mt-0.5 text-[11px] text-muted-foreground line-clamp-2">
                           {item.desc}

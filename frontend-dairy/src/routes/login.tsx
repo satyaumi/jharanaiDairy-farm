@@ -92,10 +92,10 @@ export function LoginPage() {
   // Clean, non-flickering session restoration screen
   if (isRestoringSession) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-[#FAF7F2] text-[#18343B] flex flex-col items-center justify-center p-4">
         <CowBrandLogo size="lg" />
-        <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground font-semibold">
-          <Loader2 className="size-4 animate-spin text-emerald-600" />
+        <div className="mt-4 flex items-center gap-2 text-xs text-[#738087] font-semibold">
+          <Loader2 className="size-4 animate-spin text-[#E99A20]" />
           <span>Restoring farm session...</span>
         </div>
       </div>
@@ -105,9 +105,9 @@ export function LoginPage() {
   // Smooth redirect view if user is already authenticated
   if (isAuthenticated) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-4">
+      <div className="min-h-screen bg-[#FAF7F2] text-[#18343B] flex flex-col items-center justify-center p-4">
         <CowBrandLogo size="lg" />
-        <div className="mt-4 flex items-center gap-2 text-xs text-emerald-600 font-semibold">
+        <div className="mt-4 flex items-center gap-2 text-xs text-[#21875D] font-semibold">
           <ShieldCheck className="size-4" />
           <span>Authenticated! Taking you to your dashboard...</span>
         </div>
@@ -233,7 +233,7 @@ export function LoginPage() {
                 </div>
               </div>
               <Link to="/setup-manager">
-                <Button size="sm" className="h-8 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-extrabold px-3 shrink-0">
+                <Button size="sm" className="h-8 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-[11px] font-bold px-3 shrink-0">
                   Setup Manager →
                 </Button>
               </Link>
@@ -242,7 +242,7 @@ export function LoginPage() {
 
           {/* Role Flow Selection */}
           <div className="space-y-2 mb-5">
-            <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+            <label className="text-xs font-bold text-[#738087] uppercase tracking-wider">
               Role
             </label>
 
@@ -257,13 +257,13 @@ export function LoginPage() {
                 }}
                 className={`flex flex-col items-center justify-center rounded-2xl border p-2.5 sm:p-3 text-center transition-all ${
                   selectedRole === "OWNER"
-                    ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/30 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200"
-                    : "border-border/70 bg-card/60 hover:bg-card text-muted-foreground"
+                    ? "border-[#E99A20] bg-[#FFF0D7] ring-2 ring-[#F2A928]/30 text-[#C77C12]"
+                    : "border-[#ECE7E0] bg-white hover:bg-[#FFF7EF] text-[#738087]"
                 }`}
               >
-                <Crown className={`size-5 mb-1 ${selectedRole === "OWNER" ? "text-emerald-600" : "text-muted-foreground"}`} />
-                <span className="text-xs font-black">Owner</span>
-                <span className="text-[9px] text-muted-foreground">Full Access</span>
+                <Crown className={`size-5 mb-1 ${selectedRole === "OWNER" ? "text-[#E99A20]" : "text-[#738087]"}`} />
+                <span className="text-xs font-bold">Owner</span>
+                <span className="text-[9px] text-[#738087]">Full Access</span>
               </button>
 
               {/* Management */}
@@ -276,13 +276,13 @@ export function LoginPage() {
                 }}
                 className={`flex flex-col items-center justify-center rounded-2xl border p-2.5 sm:p-3 text-center transition-all ${
                   selectedRole === "MANAGER"
-                    ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/30 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200"
-                    : "border-border/70 bg-card/60 hover:bg-card text-muted-foreground"
+                    ? "border-[#E99A20] bg-[#FFF0D7] ring-2 ring-[#F2A928]/30 text-[#C77C12]"
+                    : "border-[#ECE7E0] bg-white hover:bg-[#FFF7EF] text-[#738087]"
                 }`}
               >
-                <Briefcase className={`size-5 mb-1 ${selectedRole === "MANAGER" ? "text-emerald-600" : "text-muted-foreground"}`} />
-                <span className="text-xs font-black">Management</span>
-                <span className="text-[9px] text-muted-foreground">Herds & Team</span>
+                <Briefcase className={`size-5 mb-1 ${selectedRole === "MANAGER" ? "text-[#E99A20]" : "text-[#738087]"}`} />
+                <span className="text-xs font-bold">Management</span>
+                <span className="text-[9px] text-[#738087]">Herds & Team</span>
               </button>
 
               {/* Worker */}
@@ -295,13 +295,13 @@ export function LoginPage() {
                 }}
                 className={`flex flex-col items-center justify-center rounded-2xl border p-2.5 sm:p-3 text-center transition-all ${
                   selectedRole === "WORKER"
-                    ? "border-emerald-600 bg-emerald-50/80 ring-2 ring-emerald-500/30 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200"
-                    : "border-border/70 bg-card/60 hover:bg-card text-muted-foreground"
+                    ? "border-[#E99A20] bg-[#FFF0D7] ring-2 ring-[#F2A928]/30 text-[#C77C12]"
+                    : "border-[#ECE7E0] bg-white hover:bg-[#FFF7EF] text-[#738087]"
                 }`}
               >
-                <UserCheck className={`size-5 mb-1 ${selectedRole === "WORKER" ? "text-emerald-600" : "text-muted-foreground"}`} />
-                <span className="text-xs font-black">Worker</span>
-                <span className="text-[9px] text-muted-foreground">Daily Operations</span>
+                <UserCheck className={`size-5 mb-1 ${selectedRole === "WORKER" ? "text-[#E99A20]" : "text-[#738087]"}`} />
+                <span className="text-xs font-bold">Worker</span>
+                <span className="text-[9px] text-[#738087]">Daily Operations</span>
               </button>
             </div>
 
@@ -387,7 +387,7 @@ export function LoginPage() {
                   <Button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full h-11 rounded-2xl text-xs sm:text-sm font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/30 transition-all active:scale-[0.98]"
+                    className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold bg-[#E99A20] hover:bg-[#C77C12] text-white shadow-sm transition-all active:scale-[0.98]"
                   >
                     {isSubmitting ? (
                       <>
@@ -404,8 +404,8 @@ export function LoginPage() {
                 </form>
               ) : (
                 <form onSubmit={handleVerifyOtp} className="space-y-4 animate-fade-in">
-                  <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/20 p-3 space-y-1 text-xs">
-                    <div className="flex items-center gap-1.5 font-black text-emerald-800 dark:text-emerald-300">
+                  <div className="rounded-2xl border border-[#E99A20]/30 bg-[#FFF0D7] p-3 space-y-1 text-xs">
+                    <div className="flex items-center gap-1.5 font-bold text-[#C77C12]">
                       <CheckCircle2 className="size-4" />
                       <span>Code Dispatched</span>
                     </div>
@@ -446,7 +446,7 @@ export function LoginPage() {
                       type="button"
                       disabled={cooldownSeconds > 0 || isSubmitting}
                       onClick={() => handleSendOtp()}
-                      className="text-emerald-700 hover:text-emerald-800 dark:text-emerald-400 font-black disabled:opacity-50"
+                      className="text-[#C77C12] hover:text-[#E99A20] font-bold disabled:opacity-50"
                     >
                       {cooldownSeconds > 0 ? `Resend code in ${cooldownSeconds}s` : "Resend Code"}
                     </button>
@@ -455,7 +455,7 @@ export function LoginPage() {
                   <Button
                     type="submit"
                     disabled={isSubmitting || otpCode.length < 4}
-                    className="w-full h-11 rounded-2xl text-xs sm:text-sm font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/30 transition-all active:scale-[0.98]"
+                    className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold bg-[#E99A20] hover:bg-[#C77C12] text-white shadow-sm transition-all active:scale-[0.98]"
                   >
                     {isSubmitting ? (
                       <>
@@ -505,7 +505,7 @@ export function LoginPage() {
                   </label>
                   <Link
                     to="/forgot-password"
-                    className="text-[11px] font-bold text-emerald-700 hover:underline dark:text-emerald-400"
+                    className="text-[11px] font-semibold text-[#C77C12] hover:underline"
                   >
                     Forgot password?
                   </Link>
@@ -538,7 +538,7 @@ export function LoginPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-11 rounded-2xl text-xs sm:text-sm font-black bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-600/30 transition-all active:scale-[0.98]"
+                className="w-full h-11 rounded-xl text-xs sm:text-sm font-semibold bg-[#E99A20] hover:bg-[#C77C12] text-white shadow-sm transition-all active:scale-[0.98]"
               >
                 {isSubmitting ? (
                   <>
@@ -560,7 +560,7 @@ export function LoginPage() {
         {/* Footer info */}
         <p className="mt-4 text-center text-xs text-muted-foreground">
           Need account invitation or password reset?{" "}
-          <Link to="/forgot-password" className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+          <Link to="/forgot-password" className="font-semibold text-[#C77C12] hover:underline">
             Reset access
           </Link>
         </p>

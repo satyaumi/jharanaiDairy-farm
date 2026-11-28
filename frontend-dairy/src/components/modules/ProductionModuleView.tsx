@@ -86,7 +86,7 @@ export function ProductionModuleView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="grid size-9 place-items-center rounded-xl bg-teal-500/15 text-teal-800 dark:text-teal-300">
+            <span className="grid size-9 place-items-center rounded-xl bg-[#FBE8CC] text-[#C77C12] dark:text-teal-300">
               <BarChart3 className="size-5" />
             </span>
             <h1 className="text-xl sm:text-2xl font-extrabold text-foreground">
@@ -107,7 +107,7 @@ export function ProductionModuleView({
               onClick={() => setRange(r)}
               className={`rounded-xl px-3 py-1.5 text-xs font-bold transition-all ${
                 range === r
-                  ? "bg-emerald-600 text-white shadow-xs"
+                  ? "bg-[#E99A20] text-white shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -126,7 +126,7 @@ export function ProductionModuleView({
           <p className="mt-1 text-2xl font-extrabold text-foreground">
             {todayTotal > 0 ? `${todayTotal} L` : "0.0 L"}
           </p>
-          <p className="mt-1 text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">
+          <p className="mt-1 text-[10px] text-[#C77C12] dark:text-emerald-400 font-bold">
             {todayTotal > 0 ? "Verified collection" : "No records today"}
           </p>
         </div>
@@ -135,7 +135,7 @@ export function ProductionModuleView({
           <p className="text-[11px] font-bold uppercase text-muted-foreground">
             7-Day Output
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-teal-700 dark:text-teal-300">
+          <p className="mt-1 text-2xl font-extrabold text-[#C77C12] dark:text-teal-300">
             {todayTotal > 0 ? `${Math.round(todayTotal * 7).toLocaleString()} L` : "0 L"}
           </p>
           <p className="mt-1 text-[10px] text-muted-foreground">
@@ -159,7 +159,7 @@ export function ProductionModuleView({
           <p className="text-[11px] font-bold uppercase text-muted-foreground">
             Top Cow Output
           </p>
-          <p className="mt-1 text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
+          <p className="mt-1 text-2xl font-extrabold text-[#C77C12] dark:text-emerald-400">
             {topCow ? `${topCow.yield?.toFixed(1)} L` : "0.0 L"}
           </p>
           <p className="mt-1 text-[10px] text-muted-foreground">
@@ -179,7 +179,7 @@ export function ProductionModuleView({
               Litres drawn per milking session
             </p>
           </div>
-          <span className="rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-extrabold text-emerald-800 dark:text-emerald-300">
+          <span className="rounded-full bg-[#FFF0D7] px-3 py-1 text-xs font-extrabold text-[#C77C12] dark:text-emerald-300">
             {todayTotal > 0 ? `${periodTotal.toLocaleString()} L ${range.toLowerCase()}` : "0 L"}
           </span>
         </div>
@@ -260,7 +260,7 @@ export function ProductionModuleView({
               <div
                 key={cow.id}
                 onClick={() => onSelectAnimal?.(cow)}
-                className="p-3 rounded-2xl bg-card border border-border/80 hover:border-emerald-500/30 transition-all cursor-pointer space-y-1.5"
+                className="p-3 rounded-2xl bg-card border border-border/80 hover:border-[#E99A20]/30 transition-all cursor-pointer space-y-1.5"
               >
                 <div className="flex items-center justify-between">
                   <span className="grid size-6 place-items-center rounded-lg bg-amber-500/15 text-amber-800 font-black text-xs">
@@ -273,7 +273,7 @@ export function ProductionModuleView({
                 <p className="font-black text-foreground text-sm truncate">{cow.name}</p>
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-muted-foreground">{cow.breed}</span>
-                  <span className="font-black text-emerald-700">{cow.yield || 0} L</span>
+                  <span className="font-black text-[#C77C12]">{cow.yield || 0} L</span>
                 </div>
               </div>
             ))}

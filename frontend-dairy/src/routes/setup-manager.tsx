@@ -116,7 +116,7 @@ export function SetupManagerPage() {
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-2">
-          <Loader2 className="size-8 animate-spin text-emerald-600" />
+          <Loader2 className="size-8 animate-spin text-[#E99A20]" />
           <p className="text-xs font-bold text-muted-foreground">Checking setup status...</p>
         </div>
       </div>
@@ -154,7 +154,7 @@ export function SetupManagerPage() {
               </div>
               <div className="pt-2">
                 <Link to="/login">
-                  <Button className="w-full h-11 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs gap-2">
+                  <Button className="w-full h-11 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-bold text-xs gap-2">
                     <span>Go to Farm Login</span>
                     <ArrowRight className="size-4" />
                   </Button>
@@ -163,7 +163,7 @@ export function SetupManagerPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/30 p-3 text-xs text-emerald-800 dark:text-emerald-300">
+              <div className="rounded-2xl border border-[#E99A20]/30 bg-[#FFF0D7]/50 dark:bg-emerald-950/30 p-3 text-xs text-[#C77C12] dark:text-emerald-300">
                 <div className="flex items-center gap-1.5 font-bold mb-0.5">
                   <ShieldCheck className="size-4" />
                   <span>One-Time Management Bootstrap</span>
@@ -289,7 +289,7 @@ export function SetupManagerPage() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full h-11 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-black text-xs shadow-md shadow-emerald-700/20 gap-2 mt-2"
+                className="w-full h-11 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-black text-xs shadow-md shadow-emerald-700/20 gap-2 mt-2"
               >
                 {isSubmitting ? (
                   <>
@@ -309,7 +309,7 @@ export function SetupManagerPage() {
 
         <p className="mt-4 text-center text-xs text-muted-foreground">
           Already have an account?{" "}
-          <Link to="/login" className="font-bold text-emerald-700 dark:text-emerald-400 hover:underline">
+          <Link to="/login" className="font-bold text-[#C77C12] dark:text-emerald-400 hover:underline">
             Sign in
           </Link>
         </p>

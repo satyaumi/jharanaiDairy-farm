@@ -442,7 +442,7 @@ export function MilkingModuleView({
               variant="outline"
               size="sm"
               onClick={() => setImportModalOpen(true)}
-              className="h-9 gap-1.5 rounded-xl text-xs font-bold border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20"
+              className="h-9 gap-1.5 rounded-xl text-xs font-bold border-[#E99A20]/30 bg-[#FFF0D7]/70 text-[#C77C12] dark:text-emerald-300 hover:bg-[#FFF0D7]0/20"
             >
               <UploadCloud className="size-3.5" />
               Import Records
@@ -462,7 +462,7 @@ export function MilkingModuleView({
           </p>
           <p className="mt-1 text-[10px] text-muted-foreground font-semibold flex items-center gap-0.5">
             {totalDayMilk > 0 ? (
-              <span className="text-emerald-700 dark:text-emerald-400">✓ Database verified</span>
+              <span className="text-[#C77C12] dark:text-emerald-400">✓ Database verified</span>
             ) : (
               "No logs for this date"
             )}
@@ -567,7 +567,7 @@ export function MilkingModuleView({
                       {rec.litres.toFixed(1)}{" "}
                       <span className="text-xs font-bold text-muted-foreground">L</span>
                     </p>
-                    <span className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <span className="text-[10px] font-semibold text-[#C77C12] dark:text-emerald-400">
                       Quality Verified
                     </span>
                   </div>
@@ -583,7 +583,7 @@ export function MilkingModuleView({
           <div className="farm-glass rounded-3xl p-4 sm:p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-extrabold text-foreground flex items-center gap-1.5">
-                <Award className="size-4 text-emerald-600 dark:text-emerald-400" />
+                <Award className="size-4 text-[#E99A20] dark:text-emerald-400" />
                 Herd Performance Grades (A–F)
               </h2>
               <span className="text-[10px] font-bold text-muted-foreground uppercase">
@@ -595,19 +595,19 @@ export function MilkingModuleView({
             </p>
 
             <div className="grid grid-cols-3 gap-2 pt-1 text-center">
-              <div className="rounded-xl border border-emerald-500/20 bg-emerald-50/50 dark:bg-emerald-950/20 p-2">
-                <span className="text-[10px] font-black text-emerald-800 dark:text-emerald-300">
+              <div className="rounded-xl border border-emerald-500/20 bg-[#FFF0D7]/50 dark:bg-emerald-950/20 p-2">
+                <span className="text-[10px] font-black text-[#C77C12] dark:text-emerald-300">
                   Grade A (≥{thresholds.aMin}L)
                 </span>
-                <p className="text-lg font-black text-emerald-700 dark:text-emerald-400">
+                <p className="text-lg font-black text-[#C77C12] dark:text-emerald-400">
                   {performanceSummary.aCount}
                 </p>
               </div>
               <div className="rounded-xl border border-teal-500/20 bg-teal-50/50 dark:bg-teal-950/20 p-2">
-                <span className="text-[10px] font-black text-teal-800 dark:text-teal-300">
+                <span className="text-[10px] font-black text-[#C77C12] dark:text-teal-300">
                   Grade B (≥{thresholds.bMin}L)
                 </span>
-                <p className="text-lg font-black text-teal-700 dark:text-teal-400">
+                <p className="text-lg font-black text-[#C77C12] dark:text-teal-400">
                   {performanceSummary.bCount}
                 </p>
               </div>
@@ -666,13 +666,13 @@ export function MilkingModuleView({
               </div>
               <div className="flex items-center justify-between rounded-xl bg-background/50 p-2 text-xs">
                 <span className="font-semibold text-muted-foreground">Chiller Temp</span>
-                <span className="font-black text-emerald-700 dark:text-emerald-400">
+                <span className="font-black text-[#C77C12] dark:text-emerald-400">
                   3.8 °C (Safe Cold)
                 </span>
               </div>
             </div>
 
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C77C12] dark:text-emerald-400">
               <CheckCircle2 className="size-4" /> All quality parameters within standard range
             </p>
           </div>
@@ -686,7 +686,7 @@ export function MilkingModuleView({
               <Truck className="size-4 text-muted-foreground" />
             </div>
 
-            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50/50 p-3.5 dark:bg-emerald-950/30">
+            <div className="rounded-2xl border border-[#E99A20]/30 bg-[#FFF0D7]/50 p-3.5 dark:bg-emerald-950/30">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-[10px] font-bold uppercase text-muted-foreground">
@@ -696,7 +696,7 @@ export function MilkingModuleView({
                     Today · 5:30 pm
                   </p>
                 </div>
-                <span className="rounded-full bg-emerald-600 px-2.5 py-0.5 text-[10px] font-bold text-white">
+                <span className="rounded-full bg-[#E99A20] px-2.5 py-0.5 text-[10px] font-bold text-white">
                   On Schedule
                 </span>
               </div>

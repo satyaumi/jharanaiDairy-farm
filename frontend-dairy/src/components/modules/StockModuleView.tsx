@@ -167,14 +167,14 @@ export function StockModuleView({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="grid size-9 place-items-center rounded-xl bg-cyan-500/15 text-cyan-800 dark:text-cyan-300">
+            <span className="grid size-10 place-items-center rounded-full bg-[#E5E2FA] text-[#8173C8]">
               <Package className="size-5" />
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-foreground">
+            <h1 className="text-xl sm:text-2xl font-bold text-[#18343B]">
               ଷ୍ଟକ୍ ଓ ଲେଜର୍ · Inventory & Stock Ledger
             </h1>
           </div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
+          <p className="mt-0.5 text-xs text-[#738087]">
             {isOwner
               ? "Executive feed expenditure, inventory reserves & audit ledger"
               : "Strict ledger formula: Opening + Added − Consumed = Current Stock"}
@@ -186,14 +186,14 @@ export function StockModuleView({
             {activeTab === "MEDICINE" ? (
               <Button
                 onClick={() => setMedUsageOpen(true)}
-                className="h-10 gap-2 rounded-2xl bg-rose-700 hover:bg-rose-800 text-white font-black text-xs shadow-md"
+                className="h-10 gap-2 rounded-xl bg-[#D85C78] hover:bg-[#bf4964] text-white font-semibold text-xs shadow-sm"
               >
                 <Pill className="size-4" /> Record Medicine Usage (ଔଷଧ ବ୍ୟବହାର)
               </Button>
             ) : (
               <Button
                 onClick={() => setAddStockOpen(true)}
-                className="h-10 gap-2 rounded-2xl bg-cyan-700 hover:bg-cyan-800 text-white font-black text-xs shadow-md"
+                className="h-10 gap-2 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-semibold text-xs shadow-sm"
               >
                 <Plus className="size-4 stroke-[2.5]" />
                 Record Stock Movement (ଷ୍ଟକ୍ ଏଣ୍ଟ୍ରି)
@@ -204,14 +204,14 @@ export function StockModuleView({
       </div>
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex rounded-2xl border border-border bg-card p-1 max-w-md">
+      <div className="flex rounded-2xl border border-[#ECE7E0] bg-white p-1 max-w-md shadow-xs">
         <button
           type="button"
           onClick={() => setActiveTab("FEED")}
-          className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
+          className={`flex-1 rounded-xl py-2 text-xs font-semibold transition-all ${
             activeTab === "FEED"
-              ? "bg-cyan-700 text-white shadow-xs"
-              : "text-muted-foreground hover:text-foreground"
+              ? "bg-[#E99A20] text-white shadow-xs"
+              : "text-[#738087] hover:text-[#18343B]"
           }`}
         >
           ଫିଡ୍ ଷ୍ଟକ୍ (Feed Ledger)
@@ -219,10 +219,10 @@ export function StockModuleView({
         <button
           type="button"
           onClick={() => setActiveTab("MEDICINE")}
-          className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
+          className={`flex-1 rounded-xl py-2 text-xs font-semibold transition-all ${
             activeTab === "MEDICINE"
-              ? "bg-rose-700 text-white shadow-xs"
-              : "text-muted-foreground hover:text-foreground"
+              ? "bg-[#D85C78] text-white shadow-xs"
+              : "text-[#738087] hover:text-[#18343B]"
           }`}
         >
           ଔଷଧ ଷ୍ଟକ୍ (Medicine Stock)
@@ -230,10 +230,10 @@ export function StockModuleView({
         <button
           type="button"
           onClick={() => setActiveTab("LEDGER")}
-          className={`flex-1 rounded-xl py-2 text-xs font-bold transition-all ${
+          className={`flex-1 rounded-xl py-2 text-xs font-semibold transition-all ${
             activeTab === "LEDGER"
-              ? "bg-slate-800 text-white shadow-xs"
-              : "text-muted-foreground hover:text-foreground"
+              ? "bg-[#8173C8] text-white shadow-xs"
+              : "text-[#738087] hover:text-[#18343B]"
           }`}
         >
           ଲେଜର୍ ଇତିହାସ (Audit Log)
@@ -242,48 +242,48 @@ export function StockModuleView({
 
       {/* Top Summary KPI Cards */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <div className="farm-glass rounded-2xl p-3.5">
-          <p className="text-[11px] font-bold uppercase text-muted-foreground">
+        <div className="rounded-[18px] border border-[#ECE7E0] bg-[#FCE0C9]/55 p-3.5 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase text-[#738087]">
             Current Feed Stock
           </p>
-          <p className="mt-1 text-2xl font-black text-foreground">
+          <p className="mt-1 text-2xl font-bold text-[#18343B]">
             {totalCurrentStockKg.toLocaleString()} KG
           </p>
-          <p className="mt-1 text-[10px] text-muted-foreground font-semibold">
+          <p className="mt-1 text-[10px] text-[#C77C12] font-medium">
             Opening + Added − Consumed
           </p>
         </div>
 
-        <div className="farm-glass rounded-2xl p-3.5">
-          <p className="text-[11px] font-bold uppercase text-muted-foreground">
+        <div className="rounded-[18px] border border-[#ECE7E0] bg-[#E5E2FA]/70 p-3.5 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase text-[#738087]">
             Feed Items Monitored
           </p>
-          <p className="mt-1 text-2xl font-black text-cyan-700 dark:text-cyan-300">
+          <p className="mt-1 text-2xl font-bold text-[#8173C8]">
             {balances.length} Masters
           </p>
-          <p className="mt-1 text-[10px] text-muted-foreground">Odia & English Feed Items</p>
+          <p className="mt-1 text-[10px] text-[#738087]">Odia & English Feed Items</p>
         </div>
 
-        <div className="farm-glass rounded-2xl p-3.5">
-          <p className="text-[11px] font-bold uppercase text-muted-foreground">
+        <div className="rounded-[18px] border border-[#ECE7E0] bg-[#FBE5EB]/70 p-3.5 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase text-[#738087]">
             Medicine Inventory
           </p>
-          <p className="mt-1 text-2xl font-black text-rose-700 dark:text-rose-300">
+          <p className="mt-1 text-2xl font-bold text-[#D85C78]">
             {medicines.length} Medicines
           </p>
-          <p className="mt-1 text-[10px] text-muted-foreground">
+          <p className="mt-1 text-[10px] text-[#738087]">
             {lowStockMeds.length > 0 ? `${lowStockMeds.length} need reorder` : "All buffers healthy"}
           </p>
         </div>
 
-        <div className="farm-glass rounded-2xl p-3.5">
-          <p className="text-[11px] font-bold uppercase text-muted-foreground">
+        <div className="rounded-[18px] border border-[#ECE7E0] bg-[#E6F3EB]/75 p-3.5 shadow-xs">
+          <p className="text-[11px] font-semibold uppercase text-[#738087]">
             Stock Health Status
           </p>
-          <p className="mt-1 text-2xl font-black text-emerald-700 dark:text-emerald-400">
+          <p className={`mt-1 text-2xl font-bold ${lowStockBalances.length === 0 ? "text-[#21875D]" : "text-[#D94B55]"}`}>
             {lowStockBalances.length === 0 ? "Good" : `${lowStockBalances.length} Low`}
           </p>
-          <p className="mt-1 text-[10px] text-muted-foreground">
+          <p className="mt-1 text-[10px] text-[#738087]">
             {lowStockBalances.length === 0 ? "All above buffer threshold" : "Attention needed"}
           </p>
         </div>
@@ -291,14 +291,14 @@ export function StockModuleView({
 
       {/* TAB 1: CONSOLIDATED FEED STOCK SECTION */}
       {activeTab === "FEED" && (
-        <div className="farm-glass rounded-3xl border border-border/80 bg-card/60 p-4 sm:p-5 shadow-xs space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/60 pb-3">
+        <div className="rounded-[20px] border border-[#ECE7E0] bg-white p-4 sm:p-5 shadow-xs space-y-3">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#ECE7E0] pb-3">
             <div>
-              <h2 className="text-sm sm:text-base font-black text-foreground flex items-center gap-2">
-                <Package className="size-4 text-emerald-600" />
+              <h2 className="text-sm sm:text-base font-bold text-[#18343B] flex items-center gap-2">
+                <Package className="size-4 text-[#8173C8]" />
                 <span>ଖାଦ୍ୟ ଷ୍ଟକ୍ ତାଲିକା · Consolidated Feed Stock Inventory</span>
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-[#738087]">
                 Live ledger balances: Opening + Supplied − Consumed = Remaining Stock
               </p>
             </div>
@@ -309,7 +309,7 @@ export function StockModuleView({
                   setTransType("ADD");
                   setAddStockOpen(true);
                 }}
-                className="h-8 gap-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs"
+                className="h-9 gap-1.5 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white font-semibold text-xs"
               >
                 <Plus className="size-3.5" />
                 Supply Feed

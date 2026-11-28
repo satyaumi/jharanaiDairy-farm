@@ -106,7 +106,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-13 w-full gap-2 rounded-2xl bg-emerald-600 text-base font-extrabold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-700 active:scale-95"
+              className="h-13 w-full gap-2 rounded-2xl bg-[#E99A20] text-base font-extrabold text-white shadow-lg shadow-[#E99A20]/25 hover:bg-[#E99A20] active:scale-95"
             >
               Send OTP Code <ArrowRight className="size-4" />
             </Button>
@@ -137,7 +137,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-13 w-full gap-2 rounded-2xl bg-emerald-600 text-base font-extrabold text-white shadow-lg shadow-emerald-600/30 hover:bg-emerald-700 active:scale-95"
+              className="h-13 w-full gap-2 rounded-2xl bg-[#E99A20] text-base font-extrabold text-white shadow-lg shadow-[#E99A20]/25 hover:bg-[#E99A20] active:scale-95"
             >
               Verify & Enter Farm <ShieldCheck className="size-5" />
             </Button>
@@ -153,7 +153,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
               <button
                 type="button"
                 onClick={() => toast.info("New OTP code: 1234")}
-                className="text-emerald-700 dark:text-emerald-400 font-bold hover:underline"
+                className="text-[#C77C12] dark:text-emerald-400 font-bold hover:underline"
               >
                 Resend Code
               </button>

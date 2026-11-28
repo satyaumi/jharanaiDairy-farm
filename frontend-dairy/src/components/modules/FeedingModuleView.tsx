@@ -215,7 +215,7 @@ export function FeedingModuleView({}: FeedingModuleViewProps) {
           <div className="flex flex-wrap items-center gap-2">
             <Button
               onClick={() => setSupplyModalOpen(true)}
-              className="h-10 gap-2 rounded-2xl bg-emerald-700 hover:bg-emerald-800 px-4 text-xs font-black text-white shadow-md active:scale-95"
+              className="h-10 gap-2 rounded-2xl bg-[#E99A20] hover:bg-[#C77C12] px-4 text-xs font-black text-white shadow-md active:scale-95"
             >
               <Truck className="size-4 stroke-[2.2]" />
               Supply Feed (ଖାଦ୍ୟ ଯୋଗାଣ / ଆମଦାନୀ)
@@ -250,7 +250,7 @@ export function FeedingModuleView({}: FeedingModuleViewProps) {
           <p className="text-[11px] font-bold uppercase text-muted-foreground">
             Total Available Stock
           </p>
-          <p className="mt-1 text-2xl font-black text-emerald-700 dark:text-emerald-400">
+          <p className="mt-1 text-2xl font-black text-[#C77C12] dark:text-emerald-400">
             {totalAvailableStockKg.toLocaleString()} KG
           </p>
           <p className="mt-1 text-[10px] text-muted-foreground">
@@ -275,7 +275,7 @@ export function FeedingModuleView({}: FeedingModuleViewProps) {
           <p className="mt-1 text-2xl font-black text-sky-700 dark:text-sky-300">
             Active
           </p>
-          <p className="mt-1 text-[10px] text-emerald-700 dark:text-emerald-400 font-bold">
+          <p className="mt-1 text-[10px] text-[#C77C12] dark:text-emerald-400 font-bold">
             ✓ Auto-consumed from ledger
           </p>
         </div>
@@ -294,7 +294,7 @@ export function FeedingModuleView({}: FeedingModuleViewProps) {
                 Opening + Incoming Supply − Consumed = Current Available Stock
               </p>
             </div>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-bold text-emerald-800 dark:text-emerald-300">
+            <span className="rounded-full bg-[#FFF0D7] px-2.5 py-0.5 text-xs font-bold text-[#C77C12] dark:text-emerald-300">
               {feedItems.length} Feeds
             </span>
           </div>
@@ -329,7 +329,7 @@ export function FeedingModuleView({}: FeedingModuleViewProps) {
                       className={`rounded-full px-2 py-0.5 text-[10px] font-black ${
                         isLow
                           ? "bg-rose-500/15 text-rose-700"
-                          : "bg-emerald-500/15 text-emerald-700"
+                          : "bg-[#FFF0D7] text-[#C77C12]"
                       }`}
                     >
                       {isLow ? "Low Stock" : "In Stock"}
@@ -435,7 +435,7 @@ export function FeedingModuleView({}: FeedingModuleViewProps) {
                   className={`font-black ${
                     availableStockForSelected <= 0
                       ? "text-destructive"
-                      : "text-emerald-700 dark:text-emerald-400"
+                      : "text-[#C77C12] dark:text-emerald-400"
                   }`}
                 >
                   {availableStockForSelected.toFixed(1)} KG
@@ -537,7 +537,7 @@ export function FeedingModuleView({}: FeedingModuleViewProps) {
           <div className="w-full max-w-md rounded-3xl border border-border bg-background p-5 sm:p-6 shadow-2xl">
             <div className="flex items-center justify-between pb-3 border-b border-border/60">
               <div className="flex items-center gap-2">
-                <span className="grid size-8 place-items-center rounded-xl bg-emerald-500/15 text-emerald-700">
+                <span className="grid size-8 place-items-center rounded-xl bg-[#FFF0D7] text-[#C77C12]">
                   <Truck className="size-4" />
                 </span>
                 <h2 className="text-base font-black text-foreground">

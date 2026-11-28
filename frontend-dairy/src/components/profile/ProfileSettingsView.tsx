@@ -128,7 +128,7 @@ export function ProfileSettingsView() {
       {/* 1. Header */}
       <div>
         <h1 className="text-xl sm:text-2xl font-black text-foreground flex items-center gap-2">
-          <UserCog className="size-6 text-emerald-600" />
+          <UserCog className="size-6 text-[#E99A20]" />
           <span>User Profile & Account Settings</span>
         </h1>
         <p className="mt-0.5 text-xs text-muted-foreground">
@@ -150,7 +150,7 @@ export function ProfileSettingsView() {
                     .slice(0, 2)
                 : "JF"}
             </div>
-            <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-emerald-500 text-white ring-2 ring-white text-[10px]">
+            <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-[#FFF0D7]0 text-white ring-2 ring-white text-[10px]">
               ✓
             </span>
           </div>
@@ -168,18 +168,18 @@ export function ProfileSettingsView() {
                 </p>
               </div>
 
-              <span className="self-center sm:self-auto rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-black text-emerald-800 dark:text-emerald-300">
+              <span className="self-center sm:self-auto rounded-full bg-[#FFF0D7] px-3 py-1 text-xs font-black text-[#C77C12] dark:text-emerald-300">
                 {user?.role || "OWNER"}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-2">
-                <Mail className="size-3.5 text-emerald-600 shrink-0" />
+                <Mail className="size-3.5 text-[#E99A20] shrink-0" />
                 <span className="truncate">{user?.email || "priya@jharanai.com"}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone className="size-3.5 text-emerald-600 shrink-0" />
+                <Phone className="size-3.5 text-[#E99A20] shrink-0" />
                 <span>{user?.phone || "+91 98765 43210"}</span>
               </div>
             </div>
@@ -253,7 +253,7 @@ export function ProfileSettingsView() {
           <Button
             type="submit"
             disabled={isSavingProfile}
-            className="h-9 gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black shadow-sm"
+            className="h-9 gap-1.5 rounded-xl bg-[#E99A20] hover:bg-[#C77C12] text-white text-xs font-black shadow-sm"
           >
             {isSavingProfile ? (
               <Loader2 className="size-3.5 animate-spin" />
@@ -274,14 +274,14 @@ export function ProfileSettingsView() {
               Configure automatic farm alerts via Resend email and mobile notices
             </p>
           </div>
-          <Bell className="size-4 text-emerald-600" />
+          <Bell className="size-4 text-[#E99A20]" />
         </div>
 
         <div className="space-y-3 pt-1">
           {/* Notification Sound Effects */}
           <div className="flex items-center justify-between text-xs border-b border-border/60 pb-3">
             <div className="flex items-start gap-2.5">
-              <div className="mt-0.5 rounded-lg bg-emerald-500/15 p-1 text-emerald-800 dark:text-emerald-300">
+              <div className="mt-0.5 rounded-lg bg-[#FFF0D7] p-1 text-[#C77C12] dark:text-emerald-300">
                 {soundsEnabled ? <Volume2 className="size-4" /> : <VolumeX className="size-4" />}
               </div>
               <div>
@@ -293,7 +293,7 @@ export function ProfileSettingsView() {
                   type="button"
                   disabled={!soundsEnabled}
                   onClick={() => soundService.play("confirm")}
-                  className="mt-1 text-[10px] font-bold text-emerald-700 dark:text-emerald-400 hover:underline disabled:opacity-40"
+                  className="mt-1 text-[10px] font-bold text-[#C77C12] dark:text-emerald-400 hover:underline disabled:opacity-40"
                 >
                   ▶ Test Sound Effect
                 </button>
@@ -363,7 +363,7 @@ export function ProfileSettingsView() {
               Change password and manage single-use OTP verification options
             </p>
           </div>
-          <Shield className="size-4 text-emerald-600" />
+          <Shield className="size-4 text-[#E99A20]" />
         </div>
 
         {!showPasswordSection ? (
@@ -422,7 +422,7 @@ export function ProfileSettingsView() {
                 type="submit"
                 size="sm"
                 disabled={isSavingSecurity}
-                className="h-8 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+                className="h-8 rounded-xl bg-[#E99A20] text-white text-xs font-bold"
               >
                 Update Password
               </Button>

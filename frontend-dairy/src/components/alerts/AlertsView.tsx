@@ -223,7 +223,7 @@ export function AlertsView({
       <div className="space-y-3">
         {filteredAlerts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-border p-8 text-center bg-card/40">
-            <CheckCircle2 className="mx-auto size-8 text-emerald-600 mb-2" />
+            <CheckCircle2 className="mx-auto size-8 text-[#E99A20] mb-2" />
             <p className="text-sm font-bold text-foreground">No alerts in this category</p>
             <p className="text-xs text-muted-foreground mt-1">
               Your farm notifications are completely up to date.
@@ -285,7 +285,7 @@ export function AlertsView({
 
                         {/* Cow Tag Badge */}
                         {item.cowNumber && (
-                          <span className="rounded-full bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 px-2 py-0.5 text-[9px] font-black">
+                          <span className="rounded-full bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300 px-2 py-0.5 text-[9px] font-black">
                             Cow #{item.cowNumber}
                           </span>
                         )}

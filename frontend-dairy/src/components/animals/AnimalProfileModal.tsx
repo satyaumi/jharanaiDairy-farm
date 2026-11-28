@@ -127,13 +127,13 @@ export function AnimalProfileModal({
         <DialogHeader className="border-b border-border/60 pb-3">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="grid size-14 shrink-0 place-items-center rounded-2xl border border-emerald-500/30 bg-emerald-50/80 shadow-sm dark:bg-emerald-950/40">
+              <div className="grid size-14 shrink-0 place-items-center rounded-2xl border border-[#E99A20]/30 bg-[#FFF7EF] shadow-sm dark:bg-emerald-950/40">
                 <CowIcon className="size-9" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <DialogTitle className="text-xl font-extrabold text-foreground flex items-center gap-2">
-                    <span className="font-black text-emerald-800 dark:text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-xl">
+                    <span className="font-black text-[#C77C12] dark:text-emerald-300 bg-[#FFF0D7] px-2.5 py-0.5 rounded-xl">
                       Cow #{animal.tag}
                     </span>
                   </DialogTitle>
@@ -188,7 +188,7 @@ export function AnimalProfileModal({
                 module="milk"
                 label="Download Record"
                 size="sm"
-                className="h-7 px-2 text-[10px] rounded-lg border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20 shadow-none font-bold"
+                className="h-7 px-2 text-[10px] rounded-lg border-[#E99A20]/40 bg-[#FFF0D7]/70 text-[#C77C12] dark:text-emerald-300 hover:bg-[#FFF0D7]0/20 shadow-none font-bold"
               />
             </div>
           </div>
@@ -224,7 +224,7 @@ export function AnimalProfileModal({
                 onClick={() => setActiveTab(tab.id)}
                 className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold transition-all active:scale-95 ${
                   isSelected
-                    ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
+                    ? "bg-[#E99A20] text-white shadow-sm shadow-[#E99A20]/25"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 }`}
               >
@@ -253,7 +253,7 @@ export function AnimalProfileModal({
                   <p className="text-[10px] font-extrabold uppercase text-muted-foreground">
                     Date of Birth & Age
                   </p>
-                  <p className="mt-1 text-sm font-bold text-emerald-800 dark:text-emerald-300">
+                  <p className="mt-1 text-sm font-bold text-[#C77C12] dark:text-emerald-300">
                     {calculateAgeFromDob(animal.birthDate, animal.age)}
                   </p>
                   <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -306,7 +306,7 @@ export function AnimalProfileModal({
                   <p className="text-[10px] font-extrabold uppercase text-muted-foreground">
                     Recorded Yield
                   </p>
-                  <p className="mt-1 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                  <p className="mt-1 text-sm font-bold text-[#C77C12] dark:text-emerald-400">
                     {animal.yield > 0
                       ? `${animal.yield.toFixed(1)} L`
                       : "0 L (Dry / Young)"}
@@ -335,7 +335,7 @@ export function AnimalProfileModal({
                       onOpenChange(false);
                       onRecordMilk(animal);
                     }}
-                    className="h-11 flex-1 gap-2 rounded-2xl bg-emerald-600 text-xs sm:text-sm font-extrabold text-white shadow-md shadow-emerald-600/30 hover:bg-emerald-700"
+                    className="h-11 flex-1 gap-2 rounded-2xl bg-[#E99A20] text-xs sm:text-sm font-extrabold text-white shadow-md shadow-[#E99A20]/25 hover:bg-[#E99A20]"
                   >
                     <Milk className="size-4" />
                     Record Milking Round
@@ -414,7 +414,7 @@ export function AnimalProfileModal({
 
                 {loadingRecords ? (
                   <div className="py-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                    <Loader2 className="size-4 animate-spin text-emerald-600" />
+                    <Loader2 className="size-4 animate-spin text-[#E99A20]" />
                     Loading milk logs...
                   </div>
                 ) : milkRecords.length === 0 ? (
@@ -437,7 +437,7 @@ export function AnimalProfileModal({
                           </p>
                         </div>
                         {m.fatPercentage && (
-                          <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+                          <span className="rounded-full bg-[#FFF0D7]/70 px-2 py-0.5 text-[10px] font-bold text-[#C77C12] dark:text-emerald-300">
                             {m.fatPercentage}% Fat
                           </span>
                         )}
@@ -559,7 +559,7 @@ export function AnimalProfileModal({
                     ? "border-destructive/30 bg-destructive/5"
                     : animal.status === "Needs check"
                     ? "border-amber-500/30 bg-amber-500/5"
-                    : "border-emerald-500/30 bg-emerald-50/5"
+                    : "border-[#E99A20]/30 bg-[#FFF0D7]/5"
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -567,7 +567,7 @@ export function AnimalProfileModal({
                     className={`grid size-10 place-items-center rounded-xl ${
                       animal.status === "Sick"
                         ? "bg-destructive/15 text-destructive"
-                        : "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+                        : "bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300"
                     }`}
                   >
                     <HeartPulse className="size-5" />
@@ -667,7 +667,7 @@ export function AnimalProfileModal({
 
                 {loadingRecords ? (
                   <div className="py-6 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-                    <Loader2 className="size-4 animate-spin text-emerald-600" />
+                    <Loader2 className="size-4 animate-spin text-[#E99A20]" />
                     Loading feed logs...
                   </div>
                 ) : feedRecords.length === 0 ? (
@@ -715,7 +715,7 @@ export function AnimalProfileModal({
                       {animal.lastVaccinationDate || "No vaccination recorded"}
                     </p>
                   </div>
-                  <span className="grid size-9 place-items-center rounded-xl bg-teal-500/15 text-teal-800 dark:text-teal-300">
+                  <span className="grid size-9 place-items-center rounded-xl bg-[#FBE8CC] text-[#C77C12] dark:text-teal-300">
                     <ShieldCheck className="size-5" />
                   </span>
                 </div>
@@ -750,7 +750,7 @@ export function AnimalProfileModal({
                               {v.detail}
                             </p>
                           </div>
-                          <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+                          <span className="rounded-full bg-[#FFF0D7] px-2 py-0.5 text-[10px] font-bold text-[#C77C12] dark:text-emerald-300">
                             {v.date}
                           </span>
                         </div>
@@ -776,7 +776,7 @@ export function AnimalProfileModal({
                       Birth, registrations, inseminations, vaccines & lifecycle changes
                     </p>
                   </div>
-                  <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
+                  <span className="rounded-full bg-[#FFF0D7]/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#C77C12] dark:text-emerald-300">
                     Animal {animal.tag}
                   </span>
                 </div>
@@ -795,7 +795,7 @@ export function AnimalProfileModal({
                             ? "bg-destructive text-white"
                             : event.type === "sale"
                             ? "bg-amber-600 text-white"
-                            : "bg-emerald-600 text-white"
+                            : "bg-[#E99A20] text-white"
                         }`}>
                           <CheckCircle2 className="size-3 stroke-[3]" />
                         </span>

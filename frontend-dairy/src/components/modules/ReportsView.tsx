@@ -120,7 +120,7 @@ export function ReportsView() {
           <Button
             onClick={() => setImportModalOpen(true)}
             variant="outline"
-            className="h-11 gap-2 rounded-2xl border-emerald-500/30 bg-emerald-500/10 px-4 text-xs sm:text-sm font-extrabold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20 active:scale-95"
+            className="h-11 gap-2 rounded-2xl border-[#E99A20]/30 bg-[#FFF0D7]/70 px-4 text-xs sm:text-sm font-extrabold text-[#C77C12] dark:text-emerald-300 hover:bg-[#FFF0D7]0/20 active:scale-95"
           >
             <UploadCloud className="size-4.5" />
             Import Records
@@ -152,7 +152,7 @@ export function ReportsView() {
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <p className="text-sm font-extrabold text-foreground">{rep.title}</p>
-                <span className="rounded-full bg-emerald-500/15 px-2 py-0.2 text-[10px] font-extrabold text-emerald-800 dark:text-emerald-300">
+                <span className="rounded-full bg-[#FFF0D7] px-2 py-0.2 text-[10px] font-extrabold text-[#C77C12] dark:text-emerald-300">
                   {rep.status}
                 </span>
               </div>
@@ -237,7 +237,7 @@ export function ReportsView() {
                     <td className="p-3 text-muted-foreground">{batch.recordType}</td>
                     <td className="p-3 font-semibold">{batch.totalRows} rows</td>
                     <td className="p-3">
-                      <span className="text-emerald-800 dark:text-emerald-300 font-bold">+{batch.createdCount}</span>
+                      <span className="text-[#C77C12] dark:text-emerald-300 font-bold">+{batch.createdCount}</span>
                       {" / "}
                       <span className="text-blue-800 dark:text-blue-300 font-bold">~{batch.updatedCount}</span>
                       {batch.errorCount > 0 && (
@@ -248,7 +248,7 @@ export function ReportsView() {
                       <span
                         className={`inline-block rounded-md px-2 py-0.5 text-[10px] font-extrabold ${
                           batch.status === "COMPLETED"
-                            ? "bg-emerald-500/15 text-emerald-800 dark:text-emerald-300"
+                            ? "bg-[#FFF0D7] text-[#C77C12] dark:text-emerald-300"
                             : batch.status === "FAILED"
                             ? "bg-destructive/15 text-destructive"
                             : "bg-amber-500/15 text-amber-800 dark:text-amber-300"
