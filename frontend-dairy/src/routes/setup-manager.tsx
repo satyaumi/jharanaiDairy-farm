@@ -23,7 +23,7 @@ import { notify } from "@/lib/notify";
 export const Route = createFileRoute("/setup-manager")({
   head: () => ({
     meta: [
-      { title: "Initial Management Setup | Jharanaai Farm" },
+      { title: "Initial Management Setup | Jharanai Farm" },
       { name: "description", content: "One-time bootstrap for first Management account." },
     ],
   }),
@@ -131,7 +131,7 @@ export function SetupManagerPage() {
             <CowBrandLogo size="lg" />
           </div>
           <h1 className="text-2xl font-black tracking-tight text-foreground">
-            Jharanaai Farm
+            Jharanai Farm
           </h1>
           <p className="text-xs text-muted-foreground mt-1">
             Initial Management Account Setup
@@ -204,7 +204,7 @@ export function SetupManagerPage() {
                   <Input
                     type="email"
                     required
-                    placeholder="manager@jharanaai.com"
+                    placeholder="manager@jharanai.com"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-9 h-11 rounded-2xl border-border bg-background text-xs font-semibold"

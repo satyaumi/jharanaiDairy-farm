@@ -129,7 +129,7 @@ export function WorkerOperationsHome({
                 </span>
               </div>
               <p className="truncate text-[11px] font-medium text-[#FFF7EF]/90">
-                ଝରଣାଇ ଡାଏରୀ ଫାର୍ମ · Daily Operations
+                ଝରନଇ ଡାଏରୀ ଫାର୍ମ · Daily Operations
               </p>
             </div>
           </div>

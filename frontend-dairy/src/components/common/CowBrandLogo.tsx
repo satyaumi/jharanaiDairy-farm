@@ -146,7 +146,7 @@ export function CowBrandLogo({
       {showText && (
         <div className="min-w-0 leading-tight">
           <p className="truncate font-extrabold tracking-tight text-[#18343B] dark:text-foreground text-sm sm:text-base flex items-center gap-1.5">
-            <span className="font-bold text-[#C77C12] dark:text-[#F2A928]">ଝରଣାଇ</span>
+            <span className="font-bold text-[#C77C12] dark:text-[#F2A928]">ଝରନଇ</span>
             <span className="text-[#738087] font-semibold text-xs sm:text-sm">(Jharanai)</span>
           </p>
           <p className="truncate text-[10px] sm:text-[11px] font-medium text-[#738087]">

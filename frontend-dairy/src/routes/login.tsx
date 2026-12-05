@@ -215,7 +215,7 @@ export function LoginPage() {
             <CowBrandLogo size="lg" />
           </div>
           <h1 className="text-2xl font-black tracking-tight text-foreground">
-            Jharanaai Farm
+            Jharanai Farm
           </h1>
         </div>
 

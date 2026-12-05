@@ -473,8 +473,8 @@ public class AuthService {
 
         Farm farm = farmRepository.findAll().stream().findFirst().orElseGet(() -> {
             Farm newFarm = Farm.builder()
-                    .name("Jharanaai Dairy Farm")
-                    .code("JHARANAAI-01")
+                    .name("Jharanai Dairy Farm")
+                    .code("JHARANAI-01")
                     .active(true)
                     .build();
             return farmRepository.save(newFarm);
