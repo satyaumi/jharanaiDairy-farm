@@ -28,7 +28,7 @@ public interface MilkRecordRepository extends JpaRepository<MilkRecord, UUID> {
 
     List<MilkRecord> findByFarmIdOrderByRecordDateDescCreatedAtDesc(UUID farmId);
 
-    @Query("SELECT r FROM MilkRecord r JOIN FETCH r.animal WHERE r.farm.id = :farmId AND r.recordDate BETWEEN :startDate AND :endDate ORDER BY r.recordDate DESC, r.shift ASC")
+    @Query("SELECT r FROM MilkRecord r JOIN FETCH r.animal LEFT JOIN FETCH r.animal.group WHERE r.farm.id = :farmId AND r.recordDate BETWEEN :startDate AND :endDate ORDER BY r.recordDate DESC, r.shift ASC")
     List<MilkRecord> findRecordsWithAnimalForExport(
             @Param("farmId") UUID farmId,
             @Param("startDate") LocalDate startDate,

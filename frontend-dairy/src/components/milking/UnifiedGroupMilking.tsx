@@ -898,133 +898,126 @@ export const UnifiedGroupMilking: React.FC<UnifiedGroupMilkingProps> = ({
         )}
       </div>
 
-      {/* 3. Cow Cards Grid */}
-      <div className="max-h-[380px] overflow-y-auto rounded-2xl border border-border/60 bg-muted/20 p-2.5 space-y-2">
+      {/* 3. Compact Animal Milk Entry Table/List */}
+      <div className="max-h-[380px] overflow-y-auto overflow-x-auto rounded-2xl border border-[#ECE7E0] bg-white">
         {displayedAnimals.length === 0 ? (
-          <div className="py-8 text-center text-xs text-muted-foreground">
+          <div className="py-8 text-center text-xs text-[#738087]">
             No eligible lactating animals found in this group matching criteria.
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-            {displayedAnimals.map((animal) => {
-              const currentVal = groupYields[animal.id] || "";
-              const numVal = parseFloat(currentVal);
-              const hasRecorded = !isNaN(numVal) && numVal > 0;
-              const prevRec = existingShiftRecords.get(animal.id);
-              const assignedTier = animalGroupMap.get(animal.id) || "F";
-              const isChecked = selectedCowIds.has(animal.id);
+          <table className="w-full text-left text-xs border-collapse">
+            <thead className="sticky top-0 z-10 bg-[#FFF7EF] border-b border-[#ECE7E0] text-[11px] font-bold uppercase tracking-wider text-[#738087]">
+              <tr>
+                {customSelectionMode && <th className="w-8 px-2.5 py-2.5" />}
+                <th className="px-3 py-2.5">Cow Number</th>
+                <th className="px-3 py-2.5 hidden sm:table-cell">Prev / Logged</th>
+                <th className="px-3 py-2.5 text-right">Milk (Litres)</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#ECE7E0]">
+              {displayedAnimals.map((animal) => {
+                const currentVal = groupYields[animal.id] || "";
+                const numVal = parseFloat(currentVal);
+                const hasRecorded = !isNaN(numVal) && numVal > 0;
+                const prevRec = existingShiftRecords.get(animal.id);
+                const assignedTier = animalGroupMap.get(animal.id) || "F";
+                const isChecked = selectedCowIds.has(animal.id);
 
-              return (
-                <div
-                  key={animal.id}
-                  className={`flex flex-col justify-between rounded-2xl border p-3 transition-all duration-200 ${
-                    hasRecorded
-                      ? "border-emerald-500/40 bg-emerald-500/5 ring-1 ring-emerald-500/20"
-                      : "border-border/80 bg-card hover:border-emerald-500/30"
-                  }`}
-                >
-                  {/* Top: Cow details */}
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      {customSelectionMode && (
+                return (
+                  <tr
+                    key={animal.id}
+                    className={`transition-colors ${
+                      hasRecorded ? "bg-[#FFF0D7]/45" : "hover:bg-[#FAF7F2]"
+                    }`}
+                  >
+                    {customSelectionMode && (
+                      <td className="px-2.5 py-2">
                         <button
                           type="button"
                           onClick={() => toggleSelectCow(animal.id)}
-                          className="text-emerald-700 dark:text-emerald-400 shrink-0"
+                          className="text-[#C77C12]"
                         >
                           {isChecked ? (
                             <CheckSquare className="size-4" />
                           ) : (
-                            <Square className="size-4 text-muted-foreground" />
+                            <Square className="size-4 text-[#738087]" />
                           )}
                         </button>
+                      </td>
+                    )}
+                    <td className="px-3 py-2">
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-[#C77C12]">
+                          #{animal.tag}
+                        </span>
+                        <span className="rounded-md bg-[#FAF7F2] border border-[#ECE7E0] px-1.5 py-0.5 text-[10px] font-semibold text-[#738087]">
+                          Grp {assignedTier}
+                        </span>
+                      </div>
+                      <p className="text-[10px] text-[#738087] sm:hidden">
+                        {prevRec ? `Logged: ${prevRec.litres} L` : `Prev: ${animal.yield || 0} L`}
+                      </p>
+                    </td>
+                    <td className="px-3 py-2 hidden sm:table-cell">
+                      {prevRec ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#21875D]">
+                          <Check className="size-3" /> Logged ({prevRec.litres} L)
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-[#738087]">
+                          Prev: <strong className="text-[#18343B]">{animal.yield || 0} L</strong>
+                        </span>
                       )}
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="rounded-lg bg-emerald-600/10 px-2 py-0.5 text-xs font-black text-emerald-800 dark:text-emerald-300">
-                            #{animal.tag}
-                          </span>
-                          <span className="truncate text-xs font-bold text-foreground">
-                            {animal.name && animal.name !== animal.tag ? animal.name : ""}
+                    </td>
+                    <td className="px-3 py-2">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <div className="relative w-24">
+                          <Input
+                            type="text"
+                            inputMode="decimal"
+                            value={currentVal}
+                            disabled={isOwner || actionStatus.isSubmitting}
+                            onChange={(e) => handleYieldChange(animal.id, e.target.value)}
+                            placeholder="0.0"
+                            className="h-9 rounded-lg border-[#ECE7E0] bg-white pr-6 text-right text-xs font-bold text-[#18343B]"
+                          />
+                          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#738087]">
+                            L
                           </span>
                         </div>
-                        <p className="text-[10px] text-muted-foreground truncate mt-0.5">
-                          {animal.breed || "Cow"} · {animal.type} · Group {assignedTier}
-                        </p>
+                        {!isOwner && (
+                          <div className="hidden xs:flex sm:flex gap-1 shrink-0">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={actionStatus.isSubmitting}
+                              onClick={() => handleAdjustYield(animal.id, 0.5)}
+                              className="h-9 px-2 rounded-lg border-[#ECE7E0] text-[11px] font-semibold"
+                              title="Add 0.5 L"
+                            >
+                              +0.5
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={actionStatus.isSubmitting}
+                              onClick={() => handleAdjustYield(animal.id, 1.0)}
+                              className="h-9 px-2 rounded-lg border-[#ECE7E0] text-[11px] font-semibold"
+                              title="Add 1.0 L"
+                            >
+                              +1.0
+                            </Button>
+                          </div>
+                        )}
                       </div>
-                    </div>
-
-                    {/* Performance Grade Badge */}
-                    <Badge
-                      variant="outline"
-                      className="border-emerald-500/30 bg-emerald-500/10 text-[10px] font-black text-emerald-700 dark:text-emerald-300 shrink-0"
-                    >
-                      Grp {assignedTier}
-                    </Badge>
-                  </div>
-
-                  {/* Middle: Previous yield & session indicator */}
-                  <div className="my-2 flex items-center justify-between text-[11px] text-muted-foreground">
-                    <span>
-                      Prev: <strong className="text-foreground">{animal.yield || 0} L</strong>
-                    </span>
-                    {prevRec ? (
-                      <span className="flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold">
-                        <Check className="size-3" /> Logged ({prevRec.litres}L)
-                      </span>
-                    ) : (
-                      <span className="text-[10px] text-muted-foreground">Unrecorded</span>
-                    )}
-                  </div>
-
-                  {/* Bottom: Litre Input & Quick Steppers */}
-                  <div className="flex items-center gap-1.5 pt-1">
-                    <div className="relative flex-1">
-                      <Input
-                        type="text"
-                        inputMode="decimal"
-                        value={currentVal}
-                        disabled={isOwner || actionStatus.isSubmitting}
-                        onChange={(e) => handleYieldChange(animal.id, e.target.value)}
-                        placeholder="0.0"
-                        className="h-10 rounded-xl bg-background pr-7 text-center text-sm font-extrabold text-foreground"
-                      />
-                      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-muted-foreground">
-                        L
-                      </span>
-                    </div>
-
-                    {!isOwner && (
-                      <div className="flex gap-1 shrink-0">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          disabled={actionStatus.isSubmitting}
-                          onClick={() => handleAdjustYield(animal.id, 0.5)}
-                          className="size-10 rounded-xl border-border/80 text-xs font-bold active:scale-95"
-                          title="Add 0.5 L"
-                        >
-                          +0.5
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="icon"
-                          disabled={actionStatus.isSubmitting}
-                          onClick={() => handleAdjustYield(animal.id, 1.0)}
-                          className="size-10 rounded-xl border-border/80 text-xs font-bold active:scale-95"
-                          title="Add 1.0 L"
-                        >
-                          +1.0
-                        </Button>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         )}
       </div>
 

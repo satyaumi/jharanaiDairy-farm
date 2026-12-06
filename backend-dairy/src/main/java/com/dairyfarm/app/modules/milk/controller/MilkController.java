@@ -19,8 +19,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.temporal.TemporalAdjusters;
 import java.util.*;
 
 @RestController
@@ -68,11 +71,42 @@ public class MilkController {
                 .orElseThrow(() -> new BadRequestException("No animal found with Cow Number '" + clean + "' on this farm"));
     }
 
+    private static final ZoneId FARM_ZONE = ZoneId.of("Asia/Kolkata");
+
+    private LocalDate[] resolveDateRange(String period, LocalDate date, LocalDate startDate, LocalDate endDate) {
+        LocalDate baseDate = date != null ? date : LocalDate.now(FARM_ZONE);
+        String p = period != null ? period.trim().toUpperCase() : "DAILY";
+
+        return switch (p) {
+            case "WEEKLY" -> {
+                LocalDate start = baseDate.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+                LocalDate end = start.plusDays(6);
+                yield new LocalDate[]{start, end};
+            }
+            case "MONTHLY" -> {
+                LocalDate start = baseDate.withDayOfMonth(1);
+                LocalDate end = baseDate.withDayOfMonth(baseDate.lengthOfMonth());
+                yield new LocalDate[]{start, end};
+            }
+            case "CUSTOM" -> {
+                LocalDate start = startDate != null ? startDate : baseDate;
+                LocalDate end = endDate != null ? endDate : start;
+                if (end.isBefore(start)) {
+                    throw new BadRequestException("End date cannot be before start date");
+                }
+                yield new LocalDate[]{start, end};
+            }
+            default -> new LocalDate[]{baseDate, baseDate};
+        };
+    }
+
     @GetMapping
     @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
     @Operation(summary = "Get milking records")
     public ResponseEntity<Map<String, Object>> getRecords(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             @RequestParam(required = false) String shift,
             @RequestParam(required = false) String animalId,
             @RequestParam(required = false) String cowNumber
@@ -87,13 +121,17 @@ public class MilkController {
                 Animal a = resolveAnimal(farmId, targetAnimalIdent);
                 targetAnimalId = a.getId();
             } catch (BadRequestException e) {
-                // If nonexistent animal is queried, return empty list
                 return ResponseEntity.ok(Map.of("success", true, "data", List.of()));
             }
         }
 
         if (targetAnimalId != null) {
             records = milkRecordRepository.findByFarmIdAndAnimalIdOrderByRecordDateDescCreatedAtDesc(farmId, targetAnimalId);
+        } else if (startDate != null && endDate != null) {
+            if (endDate.isBefore(startDate)) {
+                throw new BadRequestException("End date cannot be before start date");
+            }
+            records = milkRecordRepository.findRecordsWithAnimalForExport(farmId, startDate, endDate);
         } else if (date != null && shift != null && !shift.isBlank()) {
             records = milkRecordRepository.findByFarmIdAndRecordDateAndShift(farmId, date, shift);
         } else if (date != null) {
@@ -107,40 +145,156 @@ public class MilkController {
     }
 
     @GetMapping("/summary")
-    @Operation(summary = "Get daily milk production summary")
+    @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Get milk production summary for Daily, Weekly, Monthly, or Custom Date range")
     public ResponseEntity<Map<String, Object>> getSummary(
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
+            @RequestParam(required = false, defaultValue = "DAILY") String period,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
     ) {
         UUID farmId = getTenantFarmId();
-        LocalDate targetDate = date != null ? date : LocalDate.now();
+        LocalDate[] range = resolveDateRange(period, date, startDate, endDate);
+        LocalDate rangeStart = range[0];
+        LocalDate rangeEnd = range[1];
 
-        List<MilkRecord> dayRecords = milkRecordRepository.findByFarmIdAndRecordDateOrderByRecordDateDescCreatedAtDesc(farmId, targetDate);
+        List<MilkRecord> periodRecords = milkRecordRepository.findRecordsWithAnimalForExport(farmId, rangeStart, rangeEnd);
 
         BigDecimal morningTotal = BigDecimal.ZERO;
         BigDecimal eveningTotal = BigDecimal.ZERO;
-        Set<UUID> cowsMilked = new HashSet<>();
+        Set<UUID> morningAnimals = new HashSet<>();
+        Set<UUID> eveningAnimals = new HashSet<>();
+        Set<UUID> allAnimals = new HashSet<>();
 
-        for (MilkRecord r : dayRecords) {
+        for (MilkRecord r : periodRecords) {
             BigDecimal l = r.getLitres() != null ? r.getLitres() : BigDecimal.ZERO;
+            UUID aId = r.getAnimal().getId();
+            allAnimals.add(aId);
             if ("Morning".equalsIgnoreCase(r.getShift())) {
                 morningTotal = morningTotal.add(l);
+                morningAnimals.add(aId);
             } else if ("Evening".equalsIgnoreCase(r.getShift())) {
                 eveningTotal = eveningTotal.add(l);
+                eveningAnimals.add(aId);
             }
-            cowsMilked.add(r.getAnimal().getId());
         }
 
-        BigDecimal dayTotal = morningTotal.add(eveningTotal);
+        BigDecimal grossTotal = morningTotal.add(eveningTotal);
 
         Map<String, Object> summary = new HashMap<>();
-        summary.put("date", targetDate);
-        summary.put("totalLitres", dayTotal);
+        summary.put("period", period != null ? period.toUpperCase() : "DAILY");
+        summary.put("date", rangeStart);
+        summary.put("startDate", rangeStart);
+        summary.put("endDate", rangeEnd);
         summary.put("morningLitres", morningTotal);
         summary.put("eveningLitres", eveningTotal);
-        summary.put("animalsMilkedCount", cowsMilked.size());
-        summary.put("recordsCount", dayRecords.size());
+        summary.put("totalLitres", grossTotal);
+        summary.put("todayLitres", grossTotal);
+        summary.put("morningAnimalsCount", morningAnimals.size());
+        summary.put("eveningAnimalsCount", eveningAnimals.size());
+        summary.put("animalsMilkedCount", allAnimals.size());
+        summary.put("recordsCount", periodRecords.size());
 
         return ResponseEntity.ok(Map.of("success", true, "data", summary));
+    }
+
+    @GetMapping("/animal-summary")
+    @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Get animal-wise milk production summary (one row per animal) for a reporting period")
+    public ResponseEntity<Map<String, Object>> getAnimalWiseSummary(
+            @RequestParam(required = false, defaultValue = "DAILY") String period,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String group
+    ) {
+        UUID farmId = getTenantFarmId();
+        LocalDate[] range = resolveDateRange(period, date, startDate, endDate);
+        LocalDate rangeStart = range[0];
+        LocalDate rangeEnd = range[1];
+
+        List<MilkRecord> periodRecords = milkRecordRepository.findRecordsWithAnimalForExport(farmId, rangeStart, rangeEnd);
+
+        Map<UUID, Map<String, Object>> byAnimal = new LinkedHashMap<>();
+        BigDecimal morningTotal = BigDecimal.ZERO;
+        BigDecimal eveningTotal = BigDecimal.ZERO;
+        Set<UUID> morningAnimals = new HashSet<>();
+        Set<UUID> eveningAnimals = new HashSet<>();
+
+        String cleanSearch = search != null ? search.trim().toLowerCase() : "";
+        String cleanGroup = group != null ? group.trim().toUpperCase() : "ALL";
+
+        for (MilkRecord r : periodRecords) {
+            Animal a = r.getAnimal();
+            String earTag = a.getEarTag() != null ? a.getEarTag() : "";
+            String animalName = a.getAnimalName() != null ? a.getAnimalName() : "";
+            String groupName = a.getGroup() != null ? a.getGroup().getName() : (a.getPen() != null ? a.getPen() : "");
+
+            if (!cleanSearch.isEmpty()) {
+                boolean match = earTag.toLowerCase().contains(cleanSearch) || animalName.toLowerCase().contains(cleanSearch);
+                if (!match) continue;
+            }
+
+            if (!"ALL".equals(cleanGroup) && !cleanGroup.isEmpty()) {
+                String groupCode = a.getGroup() != null && a.getGroup().getCode() != null
+                        ? a.getGroup().getCode().toUpperCase() : "";
+                boolean groupMatch = groupCode.equals("GRP-" + cleanGroup)
+                        || groupName.toUpperCase().contains("GROUP " + cleanGroup)
+                        || groupName.toUpperCase().equals(cleanGroup);
+                if (!groupMatch) continue;
+            }
+
+            Map<String, Object> row = byAnimal.computeIfAbsent(a.getId(), id -> {
+                Map<String, Object> m = new HashMap<>();
+                m.put("animalId", a.getId());
+                m.put("cowNumber", earTag);
+                m.put("animalName", animalName);
+                m.put("groupName", groupName);
+                m.put("morningLitres", BigDecimal.ZERO);
+                m.put("eveningLitres", BigDecimal.ZERO);
+                m.put("totalLitres", BigDecimal.ZERO);
+                m.put("morningRecorded", false);
+                m.put("eveningRecorded", false);
+                return m;
+            });
+
+            BigDecimal litres = r.getLitres() != null ? r.getLitres() : BigDecimal.ZERO;
+            if ("Morning".equalsIgnoreCase(r.getShift())) {
+                BigDecimal prevM = (BigDecimal) row.get("morningLitres");
+                row.put("morningLitres", prevM.add(litres));
+                row.put("morningRecorded", true);
+                morningTotal = morningTotal.add(litres);
+                morningAnimals.add(a.getId());
+            } else if ("Evening".equalsIgnoreCase(r.getShift())) {
+                BigDecimal prevE = (BigDecimal) row.get("eveningLitres");
+                row.put("eveningLitres", prevE.add(litres));
+                row.put("eveningRecorded", true);
+                eveningTotal = eveningTotal.add(litres);
+                eveningAnimals.add(a.getId());
+            }
+
+            BigDecimal mTotal = (BigDecimal) row.get("morningLitres");
+            BigDecimal eTotal = (BigDecimal) row.get("eveningLitres");
+            row.put("totalLitres", mTotal.add(eTotal));
+        }
+
+        List<Map<String, Object>> rows = new ArrayList<>(byAnimal.values());
+        rows.sort(Comparator.comparing(m -> String.valueOf(m.get("cowNumber")), String.CASE_INSENSITIVE_ORDER));
+
+        Map<String, Object> result = new HashMap<>();
+        result.put("period", period != null ? period.toUpperCase() : "DAILY");
+        result.put("startDate", rangeStart);
+        result.put("endDate", rangeEnd);
+        result.put("morningLitres", morningTotal);
+        result.put("eveningLitres", eveningTotal);
+        result.put("grossLitres", morningTotal.add(eveningTotal));
+        result.put("morningAnimalsCount", morningAnimals.size());
+        result.put("eveningAnimalsCount", eveningAnimals.size());
+        result.put("totalAnimalsCount", rows.size());
+        result.put("animals", rows);
+
+        return ResponseEntity.ok(Map.of("success", true, "data", result));
     }
 
     @PostMapping
@@ -173,7 +327,7 @@ public class MilkController {
         }
         UUID animalId = animal.getId();
 
-        LocalDate date = body.get("recordDate") != null ? LocalDate.parse(body.get("recordDate").toString()) : LocalDate.now();
+        LocalDate date = body.get("recordDate") != null ? LocalDate.parse(body.get("recordDate").toString()) : LocalDate.now(FARM_ZONE);
         String rawShift = body.get("shift") != null ? body.get("shift").toString() : "Morning";
         String shift = "Evening".equalsIgnoreCase(rawShift) ? "Evening" : "Morning";
 
@@ -237,7 +391,7 @@ public class MilkController {
         Farm farm = farmRepository.findById(farmId)
                 .orElseThrow(() -> new ResourceNotFoundException("Farm", "id", farmId));
 
-        LocalDate date = body.get("recordDate") != null ? LocalDate.parse(body.get("recordDate").toString()) : LocalDate.now();
+        LocalDate date = body.get("recordDate") != null ? LocalDate.parse(body.get("recordDate").toString()) : LocalDate.now(FARM_ZONE);
         String rawShift = body.get("shift") != null ? body.get("shift").toString() : "Morning";
         String shift = "Evening".equalsIgnoreCase(rawShift) ? "Evening" : "Morning";
 

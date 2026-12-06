@@ -297,4 +297,74 @@ public class GroupMilkingIntegrationTest {
                         .header("Authorization", "Bearer " + workerToken))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void testMilkReportingPeriodsAndAnimalSummary() throws Exception {
+        LocalDate today = LocalDate.now(java.time.ZoneId.of("Asia/Kolkata"));
+        LocalDate yesterday = today.minusDays(1);
+
+        // Worker logs Morning (12.5L) and Evening (9.5L) for cow1 today, and Morning (10.0L) for cow1 yesterday
+        Map<String, Object> todayMorning = Map.of(
+                "shift", "Morning",
+                "recordDate", today.toString(),
+                "entries", List.of(Map.of("cowNumber", cow1.getEarTag(), "litres", 12.5))
+        );
+        Map<String, Object> todayEvening = Map.of(
+                "shift", "Evening",
+                "recordDate", today.toString(),
+                "entries", List.of(Map.of("cowNumber", cow1.getEarTag(), "litres", 9.5))
+        );
+        Map<String, Object> yesterdayMorning = Map.of(
+                "shift", "Morning",
+                "recordDate", yesterday.toString(),
+                "entries", List.of(Map.of("cowNumber", cow1.getEarTag(), "litres", 10.0))
+        );
+
+        mockMvc.perform(post("/api/milk/bulk")
+                        .header("Authorization", "Bearer " + workerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(todayMorning)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/milk/bulk")
+                        .header("Authorization", "Bearer " + workerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(todayEvening)))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(post("/api/milk/bulk")
+                        .header("Authorization", "Bearer " + workerToken)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(yesterdayMorning)))
+                .andExpect(status().isCreated());
+
+        // Owner queries DAILY summary for today: Morning 12.5, Evening 9.5, Gross 22.0
+        mockMvc.perform(get("/api/milk/summary")
+                        .param("period", "DAILY")
+                        .param("date", today.toString())
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.morningLitres").value(12.5))
+                .andExpect(jsonPath("$.data.eveningLitres").value(9.5))
+                .andExpect(jsonPath("$.data.totalLitres").value(22.0))
+                .andExpect(jsonPath("$.data.morningAnimalsCount").value(1))
+                .andExpect(jsonPath("$.data.eveningAnimalsCount").value(1))
+                .andExpect(jsonPath("$.data.animalsMilkedCount").value(1));
+
+        // Owner queries CUSTOM range (yesterday..today): Morning 22.5, Evening 9.5, Gross 32.0
+        mockMvc.perform(get("/api/milk/animal-summary")
+                        .param("period", "CUSTOM")
+                        .param("startDate", yesterday.toString())
+                        .param("endDate", today.toString())
+                        .header("Authorization", "Bearer " + ownerToken))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.morningLitres").value(22.5))
+                .andExpect(jsonPath("$.data.eveningLitres").value(9.5))
+                .andExpect(jsonPath("$.data.grossLitres").value(32.0))
+                .andExpect(jsonPath("$.data.totalAnimalsCount").value(1))
+                .andExpect(jsonPath("$.data.animals[0].cowNumber").value(cow1.getEarTag()))
+                .andExpect(jsonPath("$.data.animals[0].morningLitres").value(22.5))
+                .andExpect(jsonPath("$.data.animals[0].eveningLitres").value(9.5))
+                .andExpect(jsonPath("$.data.animals[0].totalLitres").value(32.0));
+    }
 }

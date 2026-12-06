@@ -760,9 +760,29 @@ export const farmService: FarmService = {
   // -------------------------------------------------------------
   // Milk Operations & Bulk Group Entry
   // -------------------------------------------------------------
-  async getMilkSummary(): Promise<MilkSummary> {
+  async getMilkSummary(params?: {
+    period?: "DAILY" | "WEEKLY" | "MONTHLY" | "CUSTOM";
+    date?: string;
+    startDate?: string;
+    endDate?: string;
+  }): Promise<MilkSummary & {
+    period?: string;
+    startDate?: string;
+    endDate?: string;
+    totalLitres?: number;
+    morningAnimalsCount?: number;
+    eveningAnimalsCount?: number;
+    animalsMilkedCount?: number;
+    recordsCount?: number;
+  }> {
     try {
-      const res = await fetch(apiUrl("/milk/summary"), { headers: getAuthHeaders() });
+      const qs = new URLSearchParams();
+      if (params?.period) qs.set("period", params.period);
+      if (params?.date) qs.set("date", params.date);
+      if (params?.startDate) qs.set("startDate", params.startDate);
+      if (params?.endDate) qs.set("endDate", params.endDate);
+      const query = qs.toString() ? `?${qs.toString()}` : "";
+      const res = await fetch(apiUrl(`/milk/summary${query}`), { headers: getAuthHeaders() });
       if (res.ok) {
         const j = await res.json();
         if (j.success && j.data) return j.data;
@@ -774,7 +794,59 @@ export const farmService: FarmService = {
       eveningLitres: 0,
       lactatingCowsCount: 0,
       averagePerCow: 0,
+      morningAnimalsCount: 0,
+      eveningAnimalsCount: 0,
+      animalsMilkedCount: 0,
+      recordsCount: 0,
     };
+  },
+
+  async getAnimalWiseMilkSummary(params?: {
+    period?: "DAILY" | "WEEKLY" | "MONTHLY" | "CUSTOM";
+    date?: string;
+    startDate?: string;
+    endDate?: string;
+    search?: string;
+    group?: string;
+  }): Promise<{
+    period: string;
+    startDate: string;
+    endDate: string;
+    morningLitres: number;
+    eveningLitres: number;
+    grossLitres: number;
+    morningAnimalsCount: number;
+    eveningAnimalsCount: number;
+    totalAnimalsCount: number;
+    animals: Array<{
+      animalId: string;
+      cowNumber: string;
+      animalName: string;
+      groupName: string;
+      morningLitres: number;
+      eveningLitres: number;
+      totalLitres: number;
+      morningRecorded: boolean;
+      eveningRecorded: boolean;
+    }>;
+  }> {
+    const qs = new URLSearchParams();
+    if (params?.period) qs.set("period", params.period);
+    if (params?.date) qs.set("date", params.date);
+    if (params?.startDate) qs.set("startDate", params.startDate);
+    if (params?.endDate) qs.set("endDate", params.endDate);
+    if (params?.search) qs.set("search", params.search);
+    if (params?.group) qs.set("group", params.group);
+    const query = qs.toString() ? `?${qs.toString()}` : "";
+
+    const res = await fetch(apiUrl(`/milk/animal-summary${query}`), {
+      headers: getAuthHeaders(),
+    });
+    const j = await res.json();
+    if (!res.ok || !j.success) {
+      throw new Error(j.message || "Failed to fetch animal-wise milk records");
+    }
+    return j.data;
   },
 
   async recordBulkMilk(data: {

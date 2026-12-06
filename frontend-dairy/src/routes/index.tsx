@@ -16,6 +16,7 @@ import { FarmDashboard } from "@/components/dashboard/FarmDashboard";
 import { WorkerOperationsHome } from "@/components/dashboard/WorkerOperationsHome";
 import { AnalyticsDashboardView } from "@/components/dashboard/AnalyticsDashboardView";
 import { MilkingModuleView } from "@/components/modules/MilkingModuleView";
+import { AnimalWiseMilkView, type ReportingPeriod } from "@/components/milking/AnimalWiseMilkView";
 import { EquipmentModuleView } from "@/components/modules/EquipmentModuleView";
 import { MoreModulesView } from "@/components/modules/MoreModulesView";
 import { HealthModuleView } from "@/components/modules/HealthModuleView";
@@ -95,6 +96,17 @@ export function FarmApp() {
   const [animalToEdit, setAnimalToEdit] = useState<Animal | null>(null);
   const [lifecycleModalOpen, setLifecycleModalOpen] = useState<boolean>(false);
   const [animalForLifecycle, setAnimalForLifecycle] = useState<Animal | null>(null);
+  const [milkReportParams, setMilkReportParams] = useState<{
+    period: ReportingPeriod;
+    date: string;
+    startDate: string;
+    endDate: string;
+  }>({
+    period: "DAILY",
+    date: new Date().toISOString().split("T")[0],
+    startDate: new Date().toISOString().split("T")[0],
+    endDate: new Date().toISOString().split("T")[0],
+  });
 
   // Domain Data State & Background Fetch State
   const [isDataLoading, setIsDataLoading] = useState<boolean>(true);
@@ -405,6 +417,19 @@ export function FarmApp() {
                 onRefresh={loadData}
                 onOpenQuickRecord={() => handleOpenQuickAdd("record-milk")}
                 onRecordForAnimal={() => handleOpenQuickAdd("record-milk")}
+                onViewAnimalWise={(params) => {
+                  setMilkReportParams(params);
+                  handleNavigate("milk-records");
+                }}
+              />
+            )}
+
+            {currentPage === "milk-records" && (
+              <AnimalWiseMilkView
+                initialPeriod={milkReportParams.period}
+                initialDate={milkReportParams.date}
+                onBack={() => handleNavigate("milking")}
+                onEditCow={!isOwner ? () => handleOpenQuickAdd("record-milk") : undefined}
               />
             )}
 
