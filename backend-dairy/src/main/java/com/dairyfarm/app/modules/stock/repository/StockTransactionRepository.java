@@ -11,7 +11,9 @@ import java.util.UUID;
 @Repository
 public interface StockTransactionRepository extends JpaRepository<StockTransaction, UUID> {
     List<StockTransaction> findByFarmIdOrderByTransactionDateDescCreatedAtDesc(UUID farmId);
+    List<StockTransaction> findByFarmIdOrderByTransactionDateAscCreatedAtAsc(UUID farmId);
     List<StockTransaction> findByFarmIdAndStockItemIdOrderByTransactionDateDescCreatedAtDesc(UUID farmId, UUID stockItemId);
+    List<StockTransaction> findByFarmIdAndStockItemIdOrderByTransactionDateAscCreatedAtAsc(UUID farmId, UUID stockItemId);
     List<StockTransaction> findByFarmIdAndTransactionDateBetweenOrderByTransactionDateDescCreatedAtDesc(UUID farmId, LocalDate start, LocalDate end);
     List<StockTransaction> findByStockItemId(UUID stockItemId);
     java.util.Optional<StockTransaction> findFirstByFarmIdAndReferenceTypeAndReferenceId(UUID farmId, String referenceType, UUID referenceId);

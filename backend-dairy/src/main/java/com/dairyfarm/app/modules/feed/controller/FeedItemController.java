@@ -78,7 +78,7 @@ public class FeedItemController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('MANAGER', 'WORKER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     @Operation(summary = "Add a new feed item to the master catalog")
     public ResponseEntity<Map<String, Object>> createFeedItem(@RequestBody Map<String, Object> body) {
         UUID farmId = getTenantFarmId();
@@ -124,7 +124,7 @@ public class FeedItemController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('MANAGER', 'WORKER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
     @Operation(summary = "Edit feed item")
     public ResponseEntity<Map<String, Object>> updateFeedItem(@PathVariable UUID id, @RequestBody Map<String, Object> body) {
         UUID farmId = getTenantFarmId();

@@ -1,14 +1,20 @@
 package com.dairyfarm.app.modules.stock.controller;
 
+import com.dairyfarm.app.modules.stock.dto.FeedItemDetailDto;
+import com.dairyfarm.app.modules.stock.dto.FeedStockReportDto;
 import com.dairyfarm.app.modules.stock.dto.StockBalanceDto;
 import com.dairyfarm.app.modules.stock.dto.StockTransactionDto;
 import com.dairyfarm.app.modules.stock.service.StockService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -29,7 +35,7 @@ public class StockController {
     }
 
     @GetMapping
-    @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Get current stock items with calculated balances (Opening + Added - Consumed = Current Stock)")
     public ResponseEntity<Map<String, Object>> getStock() {
         List<StockBalanceDto> items = stockService.getStockBalances();
@@ -37,21 +43,81 @@ public class StockController {
     }
 
     @GetMapping("/transactions")
-    @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
+    @PreAuthorize("isAuthenticated()")
     @Operation(summary = "Get stock ledger transaction history")
     public ResponseEntity<Map<String, Object>> getTransactions(
             @RequestParam(required = false) UUID stockItemId,
+            @RequestParam(required = false) UUID feedItemId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+            @RequestParam(required = false) String transactionType
     ) {
-        List<StockTransactionDto> list = stockService.getTransactions(stockItemId, fromDate, toDate);
+        List<StockTransactionDto> list = stockService.getTransactions(stockItemId, feedItemId, fromDate, toDate, transactionType);
         return ResponseEntity.ok(Map.of("success", true, "data", list));
     }
 
+    @GetMapping("/reports")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Get dated feed stock & consumption report (DAILY, WEEKLY, MONTHLY, CUSTOM)")
+    public ResponseEntity<Map<String, Object>> getFeedReports(
+            @RequestParam(required = false, defaultValue = "DAILY") String period,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+            @RequestParam(required = false) UUID feedItemId,
+            @RequestParam(required = false) UUID stockItemId
+    ) {
+        FeedStockReportDto report = stockService.getFeedStockReport(period, fromDate, toDate, feedItemId, stockItemId);
+        return ResponseEntity.ok(Map.of("success", true, "data", report));
+    }
+
+    @GetMapping("/items/{id}/detail")
+    @PreAuthorize("isAuthenticated()")
+    @Operation(summary = "Get feed-wise stock & consumption detail with running ledger")
+    public ResponseEntity<Map<String, Object>> getFeedItemDetail(
+            @PathVariable UUID id,
+            @RequestParam(required = false, defaultValue = "MONTHLY") String period,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate
+    ) {
+        FeedItemDetailDto detail = stockService.getFeedItemDetail(id, period, fromDate, toDate);
+        return ResponseEntity.ok(Map.of("success", true, "data", detail));
+    }
+
+    @PutMapping("/items/{id}/threshold")
+    @PreAuthorize("hasAnyRole('MANAGER', 'ADMIN')")
+    @Operation(summary = "Configure minimum stock level threshold for low-stock alerts (Management only)")
+    public ResponseEntity<Map<String, Object>> updateMinThreshold(
+            @PathVariable UUID id,
+            @RequestBody Map<String, Object> body
+    ) {
+        Object rawVal = body.get("minThreshold") != null ? body.get("minThreshold") : body.get("minimumThreshold");
+        if (rawVal == null || rawVal.toString().isBlank()) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", "minThreshold is required"));
+        }
+        BigDecimal threshold = new BigDecimal(rawVal.toString().trim());
+        StockBalanceDto updated = stockService.updateMinThreshold(id, threshold);
+        return ResponseEntity.ok(Map.of("success", true, "data", updated, "message", "Minimum stock level updated."));
+    }
+
     @PostMapping("/transactions")
-    @org.springframework.security.access.prepost.PreAuthorize("hasAnyRole('MANAGER', 'WORKER', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('MANAGER', 'WORKER', 'ADMIN')")
     @Operation(summary = "Record stock movement (RECEIVED, PURCHASE, SUPPLY, CONSUMPTION, ADJUSTMENT_IN, ADJUSTMENT_OUT)")
     public ResponseEntity<Map<String, Object>> recordTransaction(@RequestBody Map<String, Object> body) {
+        String type = body.get("transactionType") != null ? body.get("transactionType").toString().trim().toUpperCase() : "RECEIVED";
+
+        // Enforce strict RBAC: Workers can record feed consumption and routine feed receipts,
+        // but stock adjustments (ADJUSTMENT_IN/OUT, OPENING, WASTE) require Management authorization.
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        boolean isManagerOrAdmin = auth != null && auth.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .anyMatch(a -> "ROLE_MANAGER".equals(a) || "ROLE_ADMIN".equals(a));
+
+        boolean isAdminAdjustment = "ADJUSTMENT_IN".equals(type) || "ADJUSTMENT_OUT".equals(type)
+                || "OPENING".equals(type) || "WASTE".equals(type);
+        if (!isManagerOrAdmin && isAdminAdjustment) {
+            throw new AccessDeniedException("Stock adjustments require Management authorization.");
+        }
+
         UUID stockItemId = null;
         if (body.get("stockItemId") != null && !body.get("stockItemId").toString().isBlank()) {
             try { stockItemId = UUID.fromString(body.get("stockItemId").toString().trim()); } catch (IllegalArgumentException ignored) {}
@@ -78,15 +144,15 @@ public class StockController {
             else if ("feed-5".equalsIgnoreCase(rawFeedId)) itemName = "Mineral Mixture";
         }
 
-        String type = body.get("transactionType") != null ? body.get("transactionType").toString() : "RECEIVED";
-
         BigDecimal qty = BigDecimal.ZERO;
         if (body.get("quantity") != null) {
             qty = new BigDecimal(body.get("quantity").toString());
         }
 
         String unit = body.get("unit") != null ? body.get("unit").toString() : "KG";
-        LocalDate date = body.get("transactionDate") != null ? LocalDate.parse(body.get("transactionDate").toString()) : LocalDate.now();
+        LocalDate date = body.get("transactionDate") != null && !body.get("transactionDate").toString().isBlank()
+                ? LocalDate.parse(body.get("transactionDate").toString())
+                : LocalDate.now(StockService.FARM_ZONE);
         String refType = body.get("referenceType") != null ? body.get("referenceType").toString() : "MANUAL";
         UUID refId = null;
         if (body.get("referenceId") != null && !body.get("referenceId").toString().isBlank()) {
@@ -98,6 +164,10 @@ public class StockController {
                 stockItemId, feedItemId, itemName, type, qty, unit, date, refType, refId, notes
         );
 
-        return new ResponseEntity<>(Map.of("success", true, "data", dto, "message", "Stock transaction recorded."), HttpStatus.CREATED);
+        return new ResponseEntity<>(Map.of(
+                "success", true,
+                "data", dto,
+                "message", "Stock movement recorded in ledger."
+        ), HttpStatus.CREATED);
     }
 }

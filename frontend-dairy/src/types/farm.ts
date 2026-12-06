@@ -283,32 +283,91 @@ export interface FeedItem {
 }
 
 export interface StockBalance {
+  stockItemId?: string;
   feedItemId: string;
+  itemName?: string;
   englishName: string;
   localName: string;
   displayName: string;
   category: string;
   unit: string;
-  openingStock: number;
+  openingStock?: number;
   totalAdded: number;
   totalConsumed: number;
+  usedToday?: number;
   currentStock: number;
+  minThreshold?: number;
   minimumThreshold?: number;
   lowStock?: boolean;
+  stockStatus?: "AVAILABLE" | "LOW_STOCK" | "OUT_OF_STOCK";
 }
 
 export interface StockTransaction {
   id: string;
-  feedItemId: string;
-  feedItemName: string;
-  transactionType: "OPENING" | "ADD" | "CONSUME" | "ADJUSTMENT";
+  stockItemId?: string;
+  feedItemId?: string;
+  itemName?: string;
+  feedItemName?: string;
+  transactionType: string;
   quantity: number;
+  remainingStock?: number;
   unit: string;
   referenceType?: string;
   referenceId?: string;
   notes?: string;
+  recordedByName?: string;
   transactionDate: string;
   createdAt?: string;
+}
+
+export interface FeedReportItemRow {
+  stockItemId?: string;
+  feedItemId?: string;
+  itemName: string;
+  englishName?: string;
+  localName?: string;
+  unit: string;
+  minThreshold: number;
+  openingStock: number;
+  stockReceived: number;
+  stockConsumed: number;
+  stockAdjustments: number;
+  closingStock: number;
+  stockStatus: "AVAILABLE" | "LOW_STOCK" | "OUT_OF_STOCK";
+}
+
+export interface FeedStockReport {
+  period: "DAILY" | "WEEKLY" | "MONTHLY" | "CUSTOM";
+  fromDate: string;
+  toDate: string;
+  totalOpeningStock: number;
+  totalReceived: number;
+  totalConsumed: number;
+  totalAdjustments: number;
+  totalClosingStock: number;
+  items: FeedReportItemRow[];
+}
+
+export interface FeedItemDetail {
+  stockItemId?: string;
+  feedItemId?: string;
+  itemName: string;
+  englishName?: string;
+  localName?: string;
+  category?: string;
+  unit: string;
+  minThreshold: number;
+  currentAvailableStock: number;
+  stockStatus: "AVAILABLE" | "LOW_STOCK" | "OUT_OF_STOCK";
+  period: string;
+  fromDate: string;
+  toDate: string;
+  openingStock: number;
+  totalReceived: number;
+  totalConsumed: number;
+  stockAdjustments: number;
+  closingStock: number;
+  transactions: StockTransaction[];
 }
 
 export interface Medicine {

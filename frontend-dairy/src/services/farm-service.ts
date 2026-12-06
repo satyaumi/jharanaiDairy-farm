@@ -13,6 +13,8 @@ import type {
   FeedItem,
   StockBalance,
   StockTransaction,
+  FeedStockReport,
+  FeedItemDetail,
   Medicine,
   MedicineTransaction,
   MilkSummary,
@@ -83,12 +85,33 @@ export interface FarmService {
   listFeedItems(): Promise<FeedItem[]>;
   createFeedItem(item: Partial<FeedItem>): Promise<FeedItem>;
   getStockBalances(): Promise<StockBalance[]>;
-  getStockTransactions(feedItemId?: string): Promise<StockTransaction[]>;
+  getStockTransactions(params?: string | {
+    stockItemId?: string;
+    feedItemId?: string;
+    fromDate?: string;
+    toDate?: string;
+    transactionType?: string;
+  }): Promise<StockTransaction[]>;
+  getFeedStockReport(params: {
+    period: "DAILY" | "WEEKLY" | "MONTHLY" | "CUSTOM";
+    fromDate?: string;
+    toDate?: string;
+    feedItemId?: string;
+    stockItemId?: string;
+  }): Promise<FeedStockReport | null>;
+  getFeedItemDetail(
+    id: string,
+    params?: { period?: string; fromDate?: string; toDate?: string }
+  ): Promise<FeedItemDetail | null>;
+  updateStockMinThreshold(id: string, minThreshold: number): Promise<StockBalance>;
   recordStockTransaction(data: {
-    feedItemId: string;
-    transactionType: "ADD" | "CONSUME" | "ADJUSTMENT" | "OPENING";
+    stockItemId?: string;
+    feedItemId?: string;
+    itemName?: string;
+    transactionType: string;
     quantity: number;
     unit?: string;
+    transactionDate?: string;
     notes?: string;
     referenceType?: string;
   }): Promise<StockTransaction>;
@@ -686,9 +709,32 @@ export const farmService: FarmService = {
     ];
   },
 
-  async getStockTransactions(feedItemId?: string): Promise<StockTransaction[]> {
+  async getStockTransactions(
+    params?:
+      | string
+      | {
+          stockItemId?: string;
+          feedItemId?: string;
+          fromDate?: string;
+          toDate?: string;
+          transactionType?: string;
+        }
+  ): Promise<StockTransaction[]> {
     try {
-      const url = apiUrl(`/stock/transactions${feedItemId ? `?feedItemId=${feedItemId}` : ""}`);
+      const qs = new URLSearchParams();
+      if (typeof params === "string" && params) {
+        qs.set("feedItemId", params);
+      } else if (params && typeof params === "object") {
+        if (params.stockItemId) qs.set("stockItemId", params.stockItemId);
+        if (params.feedItemId) qs.set("feedItemId", params.feedItemId);
+        if (params.fromDate) qs.set("fromDate", params.fromDate);
+        if (params.toDate) qs.set("toDate", params.toDate);
+        if (params.transactionType && params.transactionType !== "ALL") {
+          qs.set("transactionType", params.transactionType);
+        }
+      }
+      const query = qs.toString();
+      const url = apiUrl(`/stock/transactions${query ? `?${query}` : ""}`);
       const res = await fetch(url, { headers: getAuthHeaders() });
       if (res.ok) {
         const j = await res.json();
@@ -696,6 +742,63 @@ export const farmService: FarmService = {
       }
     } catch {}
     return [];
+  },
+
+  async getFeedStockReport(params: {
+    period: "DAILY" | "WEEKLY" | "MONTHLY" | "CUSTOM";
+    fromDate?: string;
+    toDate?: string;
+    feedItemId?: string;
+    stockItemId?: string;
+  }): Promise<FeedStockReport | null> {
+    try {
+      const qs = new URLSearchParams();
+      qs.set("period", params.period);
+      if (params.fromDate) qs.set("fromDate", params.fromDate);
+      if (params.toDate) qs.set("toDate", params.toDate);
+      if (params.feedItemId) qs.set("feedItemId", params.feedItemId);
+      if (params.stockItemId) qs.set("stockItemId", params.stockItemId);
+      const res = await fetch(apiUrl(`/stock/reports?${qs.toString()}`), {
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && j.data) return j.data;
+      }
+    } catch {}
+    return null;
+  },
+
+  async getFeedItemDetail(
+    id: string,
+    params?: { period?: string; fromDate?: string; toDate?: string }
+  ): Promise<FeedItemDetail | null> {
+    try {
+      const qs = new URLSearchParams();
+      if (params?.period) qs.set("period", params.period);
+      if (params?.fromDate) qs.set("fromDate", params.fromDate);
+      if (params?.toDate) qs.set("toDate", params.toDate);
+      const query = qs.toString();
+      const res = await fetch(apiUrl(`/stock/items/${id}/detail${query ? `?${query}` : ""}`), {
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && j.data) return j.data;
+      }
+    } catch {}
+    return null;
+  },
+
+  async updateStockMinThreshold(id: string, minThreshold: number): Promise<StockBalance> {
+    const res = await fetch(apiUrl(`/stock/items/${id}/threshold`), {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ minThreshold }),
+    });
+    const j = await res.json();
+    if (!res.ok || !j.success) throw new Error(j.message || "Failed to update minimum stock level");
+    return j.data;
   },
 
   async recordStockTransaction(data): Promise<StockTransaction> {

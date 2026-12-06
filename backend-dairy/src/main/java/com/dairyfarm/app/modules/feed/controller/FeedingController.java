@@ -62,6 +62,7 @@ public class FeedingController {
     @org.springframework.security.access.prepost.PreAuthorize("isAuthenticated()")
     @Operation(summary = "Get feeding records")
     public ResponseEntity<Map<String, Object>> getFeedingRecords(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
             @RequestParam(required = false) UUID animalId
@@ -70,6 +71,8 @@ public class FeedingController {
         List<FeedRecord> list;
         if (animalId != null) {
             list = feedRecordRepository.findByFarmIdAndAnimalIdOrderByRecordDateDescCreatedAtDesc(farmId, animalId);
+        } else if (date != null) {
+            list = feedRecordRepository.findByFarmIdAndRecordDateBetweenOrderByRecordDateDescCreatedAtDesc(farmId, date, date);
         } else if (fromDate != null && toDate != null) {
             list = feedRecordRepository.findByFarmIdAndRecordDateBetweenOrderByRecordDateDescCreatedAtDesc(farmId, fromDate, toDate);
         } else {
@@ -92,7 +95,9 @@ public class FeedingController {
 
         String feedType = body.get("feedType") != null ? body.get("feedType").toString().trim() : "Green Fodder";
         String groupName = body.get("groupName") != null ? body.get("groupName").toString().trim() : "All Animals";
-        LocalDate date = body.get("recordDate") != null ? LocalDate.parse(body.get("recordDate").toString()) : LocalDate.now();
+        LocalDate date = body.get("recordDate") != null && !body.get("recordDate").toString().isBlank()
+                ? LocalDate.parse(body.get("recordDate").toString())
+                : LocalDate.now(StockService.FARM_ZONE);
 
         BigDecimal qty = BigDecimal.ZERO;
         if (body.get("quantityKg") != null) {

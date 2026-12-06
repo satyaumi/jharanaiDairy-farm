@@ -18,9 +18,11 @@ import java.util.UUID;
 public class StockTransactionDto {
     private UUID id;
     private UUID stockItemId;
+    private UUID feedItemId;
     private String itemName;
     private String transactionType; // RECEIVED, PURCHASE, CONSUMPTION, OPENING, ADJUSTMENT_IN, ADJUSTMENT_OUT, WASTE
     private BigDecimal quantity;
+    private BigDecimal remainingStock;
     private String unit;
     private LocalDate transactionDate;
     private String referenceType;
@@ -30,13 +32,19 @@ public class StockTransactionDto {
     private OffsetDateTime createdAt;
 
     public static StockTransactionDto fromEntity(StockTransaction tx) {
+        return fromEntity(tx, null);
+    }
+
+    public static StockTransactionDto fromEntity(StockTransaction tx, BigDecimal remainingStock) {
         if (tx == null) return null;
         return StockTransactionDto.builder()
                 .id(tx.getId())
                 .stockItemId(tx.getStockItem().getId())
+                .feedItemId(tx.getStockItem().getFeedItem() != null ? tx.getStockItem().getFeedItem().getId() : null)
                 .itemName(tx.getStockItem().getItemName())
                 .transactionType(tx.getTransactionType())
                 .quantity(tx.getQuantity())
+                .remainingStock(remainingStock)
                 .unit(tx.getUnit())
                 .transactionDate(tx.getTransactionDate())
                 .referenceType(tx.getReferenceType())
