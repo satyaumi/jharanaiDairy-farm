@@ -40,6 +40,8 @@ export interface FarmSearch {
   page?: string;
   action?: string;
   cow?: string;
+  tab?: string;
+  modal?: string;
 }
 
 export const Route = createFileRoute("/")({
@@ -47,6 +49,8 @@ export const Route = createFileRoute("/")({
     page: typeof search?.page === "string" ? search.page : undefined,
     action: typeof search?.action === "string" ? search.action : undefined,
     cow: typeof search?.cow === "string" ? search.cow : undefined,
+    tab: typeof search?.tab === "string" ? search.tab : undefined,
+    modal: typeof search?.modal === "string" ? search.modal : undefined,
   }),
   head: () => ({
     meta: [
@@ -78,6 +82,8 @@ export function FarmApp() {
   const currentPage = search.page || "home";
   const actionParam = search.action;
   const cowParam = search.cow;
+  const tabParam = search.tab;
+  const modalParam = search.modal;
 
   // Modals state synced with URL search params
   const [localQuickAddOpen, setLocalQuickAddOpen] = useState<boolean>(false);
@@ -92,10 +98,12 @@ export function FarmApp() {
   // Selected Animal state synced with ?cow=...
   const [localSelectedAnimal, setLocalSelectedAnimal] = useState<Animal | null>(null);
 
-  const [editAnimalOpen, setEditAnimalOpen] = useState<boolean>(false);
+  const [localEditAnimalOpen, setLocalEditAnimalOpen] = useState<boolean>(false);
   const [animalToEdit, setAnimalToEdit] = useState<Animal | null>(null);
-  const [lifecycleModalOpen, setLifecycleModalOpen] = useState<boolean>(false);
+  const editAnimalOpen = modalParam === "edit" || localEditAnimalOpen;
+  const [localLifecycleModalOpen, setLocalLifecycleModalOpen] = useState<boolean>(false);
   const [animalForLifecycle, setAnimalForLifecycle] = useState<Animal | null>(null);
+  const lifecycleModalOpen = modalParam === "lifecycle" || localLifecycleModalOpen;
   const [milkReportParams, setMilkReportParams] = useState<{
     period: ReportingPeriod;
     date: string;
@@ -221,6 +229,10 @@ export function FarmApp() {
   const handleCloseQuickAdd = (open: boolean) => {
     if (!open) {
       setLocalQuickAddOpen(false);
+      if (actionParam && window.history.length > 1) {
+        window.history.back();
+        return;
+      }
       navigate({
         search: (prev) => {
           const next: FarmSearch = { ...prev };
@@ -231,30 +243,105 @@ export function FarmApp() {
     }
   };
 
-  // Select Animal (pushes ?cow=...)
-  const handleSelectAnimal = (animal: Animal | null) => {
+  // Select Animal (pushes ?cow=... & optional ?tab=...)
+  const handleSelectAnimal = (animal: Animal | null, initialTab?: string) => {
     setLocalSelectedAnimal(animal);
+    if (!animal && cowParam && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
     navigate({
       search: (prev) => {
         const next: FarmSearch = { ...prev };
         if (animal) {
           next.cow = animal.tag || animal.id;
+          if (initialTab) next.tab = initialTab;
+          else delete next.tab;
         } else {
           delete next.cow;
+          delete next.tab;
         }
         return next;
       },
     });
   };
 
-  // In-app Back Navigation
+  const handleOpenEditModal = (a: Animal) => {
+    setAnimalToEdit(a);
+    setLocalEditAnimalOpen(true);
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        modal: "edit",
+      }),
+    });
+  };
+
+  const handleCloseEditModal = (open: boolean) => {
+    if (!open) {
+      setLocalEditAnimalOpen(false);
+      if (modalParam === "edit" && window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+      navigate({
+        search: (prev) => {
+          const next: FarmSearch = { ...prev };
+          delete next.modal;
+          return next;
+        },
+      });
+    }
+  };
+
+  const handleOpenLifecycleModal = (a: Animal) => {
+    setAnimalForLifecycle(a);
+    setLocalLifecycleModalOpen(true);
+    navigate({
+      search: (prev) => ({
+        ...prev,
+        modal: "lifecycle",
+      }),
+    });
+  };
+
+  const handleCloseLifecycleModal = (open: boolean) => {
+    if (!open) {
+      setLocalLifecycleModalOpen(false);
+      if (modalParam === "lifecycle" && window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+      navigate({
+        search: (prev) => {
+          const next: FarmSearch = { ...prev };
+          delete next.modal;
+          return next;
+        },
+      });
+    }
+  };
+
+  // In-app & Mobile Back Navigation (preserves browser history stack)
   const handleBack = () => {
+    if (modalParam) {
+      if (window.history.length > 1) window.history.back();
+      else {
+        setLocalEditAnimalOpen(false);
+        setLocalLifecycleModalOpen(false);
+      }
+      return;
+    }
     if (actionParam) {
       handleCloseQuickAdd(false);
       return;
     }
     if (cowParam) {
       handleSelectAnimal(null);
+      return;
+    }
+    if (window.history.length > 1 && currentPage !== "home") {
+      window.history.back();
       return;
     }
     if (currentPage !== "home") {
@@ -341,10 +428,7 @@ export function FarmApp() {
                   onNavigateModule={handleNavigate}
                   onOpenQuickAdd={handleOpenQuickAdd}
                   onSelectAnimal={handleSelectAnimal}
-                  onEditAnimal={(a) => {
-                    setAnimalToEdit(a);
-                    setEditAnimalOpen(true);
-                  }}
+                  onEditAnimal={(a) => handleOpenEditModal(a)}
                 />
               ) : (
                 <FarmDashboard
@@ -380,28 +464,22 @@ export function FarmApp() {
                 recentMilk={recentMilk}
                 onSelectAnimal={(a) => {
                   setProfileDefaultTab("basic");
-                  handleSelectAnimal(a);
+                  handleSelectAnimal(a, "basic");
                 }}
                 onSelectAnimalPregnancy={(a) => {
                   setProfileDefaultTab("pregnancy");
-                  handleSelectAnimal(a);
+                  handleSelectAnimal(a, "pregnancy");
                 }}
                 onAddNew={!isOwner ? () => handleOpenQuickAdd("add-animal") : undefined}
                 onRecordMilk={!isOwner ? () => handleOpenQuickAdd("record-milk") : undefined}
                 onEditAnimal={
                   !isOwner
-                    ? (a) => {
-                        setAnimalToEdit(a);
-                        setEditAnimalOpen(true);
-                      }
+                    ? (a) => handleOpenEditModal(a)
                     : undefined
                 }
                 onChangeStatus={
                   !isOwner
-                    ? (a) => {
-                        setAnimalForLifecycle(a);
-                        setLifecycleModalOpen(true);
-                      }
+                    ? (a) => handleOpenLifecycleModal(a)
                     : undefined
                 }
                 onAnimalDeleted={loadData}
@@ -531,27 +609,27 @@ export function FarmApp() {
       />
 
       <AnimalProfileModal
-        animal={selectedAnimal}
-        defaultTab={profileDefaultTab}
+        animal={selectedAnimal && !editAnimalOpen && !lifecycleModalOpen ? selectedAnimal : null}
+        defaultTab={(tabParam as any) || profileDefaultTab}
+        onTabChange={(tab) => {
+          navigate({
+            search: (prev) => ({
+              ...prev,
+              tab,
+            }),
+          });
+        }}
         onDataUpdated={loadData}
         onOpenChange={(open) => !open && handleSelectAnimal(null)}
         onRecordMilk={() => handleOpenQuickAdd("record-milk")}
         onEditAnimal={
           !isOwner
-            ? (a) => {
-                handleSelectAnimal(null);
-                setAnimalToEdit(a);
-                setEditAnimalOpen(true);
-              }
+            ? (a) => handleOpenEditModal(a)
             : undefined
         }
         onLifecycleChange={
           !isOwner
-            ? (a) => {
-                handleSelectAnimal(null);
-                setAnimalForLifecycle(a);
-                setLifecycleModalOpen(true);
-              }
+            ? (a) => handleOpenLifecycleModal(a)
             : undefined
         }
       />
@@ -559,12 +637,12 @@ export function FarmApp() {
       <EditAnimalModal
         animal={animalToEdit}
         open={editAnimalOpen}
-        onOpenChange={setEditAnimalOpen}
+        onOpenChange={handleCloseEditModal}
         availableAnimals={animals}
         onAnimalUpdated={(updated) => {
           loadData();
           if (selectedAnimal?.id === updated.id) {
-            handleSelectAnimal(updated);
+            setLocalSelectedAnimal(updated);
           }
         }}
       />
@@ -572,11 +650,11 @@ export function FarmApp() {
       <LifecycleModal
         animal={animalForLifecycle}
         open={lifecycleModalOpen}
-        onOpenChange={setLifecycleModalOpen}
+        onOpenChange={handleCloseLifecycleModal}
         onStatusChanged={(updated) => {
           loadData();
           if (selectedAnimal?.id === updated.id) {
-            handleSelectAnimal(updated);
+            setLocalSelectedAnimal(updated);
           }
         }}
       />

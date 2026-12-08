@@ -104,12 +104,33 @@ export function AnimalListView({
     }
   };
 
-  const [activeTab, setActiveTab] = useState<"inventory" | "pregnancy" | "performance">("inventory");
-  const [search, setSearch] = useState("");
-  const [activeFilter, setActiveFilter] = useState<string>("Active");
-  const [sortOption, setSortOption] = useState<AnimalSortOption>("recently-added");
+  const [activeTab, setActiveTab] = useState<"inventory" | "pregnancy" | "performance">(() => {
+    try {
+      const saved = sessionStorage.getItem("jharanai_herd_tab");
+      if (saved === "pregnancy" || saved === "performance" || saved === "inventory") return saved;
+    } catch {}
+    return "inventory";
+  });
+  const [search, setSearch] = useState(() => {
+    try { return sessionStorage.getItem("jharanai_herd_search") || ""; } catch { return ""; }
+  });
+  const [activeFilter, setActiveFilter] = useState<string>(() => {
+    try { return sessionStorage.getItem("jharanai_herd_filter") || "Active"; } catch { return "Active"; }
+  });
+  const [sortOption, setSortOption] = useState<AnimalSortOption>(() => {
+    try { return (sessionStorage.getItem("jharanai_herd_sort") as AnimalSortOption) || "recently-added"; } catch { return "recently-added"; }
+  });
   const [pageSize, setPageSize] = useState<string>("25");
   const [currentPage, setCurrentPage] = useState<number>(1);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem("jharanai_herd_tab", activeTab);
+      sessionStorage.setItem("jharanai_herd_search", search);
+      sessionStorage.setItem("jharanai_herd_filter", activeFilter);
+      sessionStorage.setItem("jharanai_herd_sort", sortOption);
+    } catch {}
+  }, [activeTab, search, activeFilter, sortOption]);
 
   // Reset to first page when search, filter, or sort changes
   useEffect(() => {

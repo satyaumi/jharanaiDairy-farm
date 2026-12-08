@@ -140,8 +140,10 @@ export function QuickAddModal({
   const { isWorker, isOwner } = useAuth();
 
   // Submit Record Milk (Legacy fallback)
+  const [savingMilk, setSavingMilk] = useState(false);
   const handleSaveMilk = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (savingMilk) return;
     const qty = parseFloat(litres);
     if (isNaN(qty) || qty <= 0) {
       notify.error("Please enter a valid milk quantity in litres.");
@@ -154,21 +156,30 @@ export function QuickAddModal({
       return;
     }
 
-    await farmService.recordMilk({
-      animalId: animal.id,
-      animalName: animal.name,
-      tag: animal.tag,
-      session: milkSession,
-      litres: qty,
-      quality: "Normal",
-    });
+    setSavingMilk(true);
+    try {
+      await farmService.recordMilk({
+        animalId: animal.id,
+        animalName: animal.name,
+        tag: animal.tag,
+        session: milkSession,
+        litres: qty,
+        quality: "Normal",
+      });
 
-    notify.success(`Recorded ${qty} L for ${animal.name} (${animal.tag})`, {
-      description: `${milkSession} milking saved to today's herd records.`,
-    });
+      notify.success(`Recorded ${qty} L for ${animal.name} (${animal.tag})`, {
+        description: `${milkSession} milking saved to today's herd records.`,
+      });
 
-    onDataUpdated?.();
-    handleOpenChange(false);
+      await onDataUpdated?.();
+      handleOpenChange(false);
+    } catch (err: any) {
+      notify.error("Failed to save milk record", {
+        description: err?.message || "Please check your connection and try again.",
+      });
+    } finally {
+      setSavingMilk(false);
+    }
   };
 
   // Quick Action menu items
@@ -853,13 +864,130 @@ export function QuickAddModal({
           currentAction,
         ) && (
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              toast.success("Farm entry saved successfully", {
-                description: "Recorded in local dairy records.",
-              });
-              onDataUpdated?.();
-              handleOpenChange(false);
+              if (otherActionStatus.isSubmitting) return;
+              const fd = new FormData(e.currentTarget);
+              const today = new Date().toISOString().split("T")[0] || "";
+
+              await otherActionStatus.execute(
+                async () => {
+                  if (currentAction === "feeding") {
+                    const feedType = String(fd.get("feedType") || "Green fodder");
+                    const qty = parseFloat(String(fd.get("quantityKg") || "0"));
+                    if (isNaN(qty) || qty <= 0) {
+                      throw new Error("Please enter a valid feeding quantity in KG.");
+                    }
+                    await farmService.recordFeeding({
+                      feedType,
+                      groupName: "All Animals",
+                      quantityKg: qty,
+                      recordDate: today,
+                      notes: "Quick feeding entry",
+                    });
+                  } else if (currentAction === "health") {
+                    const animalId = String(fd.get("animal") || "");
+                    const condition = String(fd.get("condition") || "Routine checkup passed");
+                    if (!animalId) throw new Error("Please select an animal.");
+                    const isRoutine = condition.toLowerCase().includes("routine");
+                    await farmService.addAnimalHistory(animalId, {
+                      eventType: "HEALTH_CHECK",
+                      eventDate: today,
+                      title: isRoutine ? "Routine Health Check" : "Clinical Observation",
+                      detail: condition,
+                      badge: isRoutine ? "Healthy" : "Needs check",
+                    });
+                    await farmService.updateAnimal(animalId, {
+                      lastHealthCheck: today,
+                      status: isRoutine ? "Healthy" : "Needs check",
+                      remarks: condition,
+                    });
+                  } else if (currentAction === "vaccination") {
+                    const animalId = String(fd.get("animal") || "");
+                    const vaccine = String(fd.get("vaccine") || "FMD Booster");
+                    const count = parseInt(String(fd.get("inoculatedCount") || "1"), 10);
+                    if (animalId) {
+                      await farmService.addAnimalHistory(animalId, {
+                        eventType: "VACCINATION",
+                        eventDate: today,
+                        title: `Vaccination: ${vaccine}`,
+                        detail: `${vaccine} administered (${isNaN(count) ? 1 : count} animal(s))`,
+                        badge: "Vaccinated",
+                      });
+                      await farmService.updateAnimal(animalId, {
+                        lastVaccineName: vaccine,
+                        lastVaccinationDate: today,
+                        vaccinationStatus: "All Completed",
+                      });
+                    } else if (animals.length > 0) {
+                      await farmService.addAnimalHistory(animals[0]!.id, {
+                        eventType: "VACCINATION",
+                        eventDate: today,
+                        title: `Herd Vaccination: ${vaccine}`,
+                        detail: `${vaccine} (${isNaN(count) ? 1 : count} animal(s) inoculated)`,
+                        badge: "Vaccinated",
+                      });
+                    } else {
+                      throw new Error("No animals available to record vaccination.");
+                    }
+                  } else if (currentAction === "stock") {
+                    const itemName = String(fd.get("stockItem") || "Dairy concentrate");
+                    const actionType = String(fd.get("actionType") || "Stock In");
+                    const amount = parseFloat(String(fd.get("amount") || "0"));
+                    if (isNaN(amount) || amount <= 0) {
+                      throw new Error("Please enter a valid positive stock quantity.");
+                    }
+                    const txType = actionType.includes("In")
+                      ? "RECEIVED"
+                      : actionType.includes("Damaged")
+                      ? "WASTE"
+                      : "CONSUMPTION";
+                    await farmService.recordStockTransaction({
+                      itemName,
+                      transactionType: txType,
+                      quantity: amount,
+                      unit: "KG",
+                      transactionDate: today,
+                      notes: `Quick entry: ${actionType}`,
+                      referenceType: "MANUAL",
+                    });
+                  } else if (currentAction === "fodder") {
+                    const fieldPlot = String(fd.get("field") || "Green Fodder (Hybrid Napier)");
+                    const tonnes = parseFloat(String(fd.get("tonnes") || "0"));
+                    if (isNaN(tonnes) || tonnes <= 0) {
+                      throw new Error("Please enter a valid harvested quantity in tonnes.");
+                    }
+                    await farmService.recordStockTransaction({
+                      itemName: "Green Fodder (Hybrid Napier)",
+                      transactionType: "RECEIVED",
+                      quantity: Math.round(tonnes * 1000 * 100) / 100,
+                      unit: "KG",
+                      transactionDate: today,
+                      notes: `Fodder harvest from ${fieldPlot}: ${tonnes} tonnes`,
+                      referenceType: "SUPPLY",
+                    });
+                  }
+                },
+                {
+                  submittingMessage: "Saving to farm database...",
+                  successMessage: "Record saved to PostgreSQL!",
+                  onSuccess: async () => {
+                    notify.success("Record saved successfully", {
+                      description: "Committed to farm database.",
+                    });
+                    await onDataUpdated?.();
+                    setTimeout(() => {
+                      otherActionStatus.setIdle();
+                      handleOpenChange(false);
+                    }, 500);
+                  },
+                  onError: (err: any) => {
+                    notify.error("Save Failed", {
+                      description: err?.message || "Unable to save record. Please try again.",
+                    });
+                  },
+                },
+              );
             }}
             className="space-y-4 pt-1"
           >
@@ -884,6 +1012,7 @@ export function QuickAddModal({
                     Quantity Used (kg)
                   </label>
                   <Input
+                    name="quantityKg"
                     type="number"
                     inputMode="decimal"
                     placeholder="e.g. 250"
@@ -933,6 +1062,22 @@ export function QuickAddModal({
               <>
                 <div>
                   <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                    Select Animal (Optional for Herd Batch)
+                  </label>
+                  <select
+                    name="animal"
+                    className="mt-1 h-12 w-full rounded-xl border border-input bg-background px-3 text-sm font-semibold"
+                  >
+                    <option value="">Herd Batch / First Active Animal</option>
+                    {animals.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name} ({a.tag}) · {a.pen}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                     Vaccine Administered
                   </label>
                   <select
@@ -951,9 +1096,10 @@ export function QuickAddModal({
                     Number of Animals Inoculated
                   </label>
                   <Input
+                    name="inoculatedCount"
                     type="number"
                     inputMode="numeric"
-                    defaultValue="5"
+                    defaultValue="1"
                     className="mt-1 h-12 rounded-xl text-lg font-bold"
                     required
                   />
@@ -996,6 +1142,7 @@ export function QuickAddModal({
                       Amount (kg / bags)
                     </label>
                     <Input
+                      name="amount"
                       type="number"
                       placeholder="e.g. 500"
                       className="mt-1 h-12 rounded-xl text-lg font-bold"
@@ -1026,6 +1173,7 @@ export function QuickAddModal({
                     Harvested Quantity (tonnes)
                   </label>
                   <Input
+                    name="tonnes"
                     type="number"
                     step="0.1"
                     placeholder="e.g. 3.5"

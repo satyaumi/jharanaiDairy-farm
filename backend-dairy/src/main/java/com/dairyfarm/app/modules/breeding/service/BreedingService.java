@@ -367,6 +367,18 @@ public class BreedingService {
             throw new BadRequestException("AI Result must be PENDING, SUCCESSFUL, or FAILED");
         }
 
+        // Duplicate submission guard: prevent accidental double-recording on the same date & bull
+        Optional<AiAttempt> existingSameDay = aiAttemptRepository.findByFarmIdAndAnimalIdAndAiDate(farmId, animalId, aiDate);
+        if (existingSameDay.isPresent()) {
+            AiAttempt ex = existingSameDay.get();
+            String exBull = ex.getBullUsed() != null ? ex.getBullUsed().trim() : "";
+            String newBull = bullUsed != null ? bullUsed.trim() : "";
+            if (exBull.equalsIgnoreCase(newBull) && normalizedResult.equalsIgnoreCase(ex.getAiResult())) {
+                log.info("Duplicate AI attempt detected for animal {} on {} — returning existing attempt #{}", animalId, aiDate, ex.getAttemptNumber());
+                return AiAttemptDto.fromEntity(ex);
+            }
+        }
+
         int nextAttemptNum = aiAttemptRepository.countByFarmIdAndAnimalId(farmId, animalId) + 1;
         String byName = resolveRecordedByName();
         UUID uid = TenantContext.getUserId();
@@ -652,6 +664,9 @@ public class BreedingService {
 
         if (actualCalvingDate == null) {
             throw new BadRequestException("Actual calving date is required");
+        }
+        if (calvingRecordRepository.findByFarmIdAndMotherAnimalIdAndActualCalvingDate(farmId, animalId, actualCalvingDate).isPresent()) {
+            throw new DuplicateResourceException("A calving record for Cow #" + mother.getEarTag() + " on " + actualCalvingDate + " already exists.");
         }
         Farm farm = farmRepository.findById(farmId)
                 .orElseThrow(() -> new ResourceNotFoundException("Farm", "id", farmId));

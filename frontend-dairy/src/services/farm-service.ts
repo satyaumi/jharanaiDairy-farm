@@ -38,6 +38,41 @@ function getAuthHeaders(): HeadersInit {
   };
 }
 
+async function fetchWithTimeout(
+  url: string,
+  options: RequestInit = {},
+  timeoutMs = 25000,
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err: any) {
+    if (err?.name === "AbortError") {
+      throw new Error(
+        "Request timed out. Please refresh to verify whether the record was saved before retrying.",
+      );
+    }
+    throw new Error("Connection lost. Your record has not been confirmed as saved.");
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function parseErrorResponse(response: Response, fallbackMsg: string): Promise<string> {
+  if (response.status === 401) {
+    return "Your session has expired. Please sign in again.";
+  }
+  const errJson = await response.json().catch(() => null);
+  if (errJson?.errors && Array.isArray(errJson.errors) && errJson.errors.length > 0) {
+    return `${errJson.message || fallbackMsg}: ${errJson.errors.join(", ")}`;
+  }
+  if (response.status === 409 && !errJson?.message) {
+    return "This record was updated by another user or already exists. Refresh the latest information before making changes.";
+  }
+  return errJson?.message || fallbackMsg;
+}
+
 export interface FarmService {
   listAnimals(params?: {
     active?: boolean;
@@ -53,6 +88,16 @@ export interface FarmService {
   getAnimalMilkRecords(animalId: string): Promise<AnimalMilkRecordItem[]>;
   getAnimalFeedRecords(animalId: string): Promise<AnimalFeedRecordItem[]>;
   getAnimalHistory(animalId: string): Promise<TimelineEvent[]>;
+  addAnimalHistory(
+    animalIdOrTag: string,
+    data: {
+      eventType: string;
+      eventDate: string;
+      title: string;
+      detail?: string;
+      badge?: string;
+    }
+  ): Promise<TimelineEvent>;
   getDashboard(): Promise<{
     milkToday: number;
     totalAnimals: number;
@@ -249,72 +294,44 @@ export const farmService: FarmService = {
   },
 
   async saveAnimal(animal: Partial<Animal>): Promise<Animal[]> {
-    try {
-      const response = await fetch(apiUrl("/animals"), {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          ...animal,
-          name: animal.name || animal.tag,
-        }),
-      });
-      if (response.ok) {
-        const res = await response.json();
-        if (res.success && res.data) {
-          return farmStore.saveAnimal(res.data);
-        }
-      } else {
-        const errJson = await response.json().catch(() => null);
-        throw new Error(errJson?.message || "Failed to save animal.");
-      }
-    } catch (err: unknown) {
-      if (err instanceof Error && err.message !== "Failed to fetch") {
-        throw err;
-      }
+    const response = await fetchWithTimeout(apiUrl("/animals"), {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        ...animal,
+        name: animal.name || animal.tag,
+      }),
+    });
+    if (!response.ok) {
+      throw new Error(await parseErrorResponse(response, "Failed to save animal."));
     }
-    return farmStore.saveAnimal(animal as Animal);
+    const res = await response.json();
+    if (!res.success || !res.data) {
+      throw new Error(res.message || "Failed to save animal.");
+    }
+    return farmStore.saveAnimal(res.data);
   },
 
   async updateAnimal(id: string, data: UpdateAnimalData): Promise<Animal> {
-    try {
-      const response = await fetch(apiUrl(`/animals/${id}`), {
-        method: "PUT",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(data),
-      });
-      if (response.ok) {
-        const res = await response.json();
-        if (res.success && res.data) {
-          farmStore.saveAnimal(res.data);
-          return res.data;
-        }
-      } else {
-        const errJson = await response.json().catch(() => null);
-        throw new Error(errJson?.message || "Failed to update animal.");
-      }
-    } catch (err: unknown) {
-      if (err instanceof Error && err.message !== "Failed to fetch") {
-        throw err;
-      }
+    const response = await fetchWithTimeout(apiUrl(`/animals/${id}`), {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error(await parseErrorResponse(response, "Failed to update animal."));
     }
-    const current = farmStore.getAnimals().find((a) => a.id === id);
-    if (!current) throw new Error("Animal not found in local store.");
-    const updated: Animal = {
-      ...current,
-      ...data,
-      name: data.name ?? current.name,
-      tag: data.tag ?? current.tag,
-      breed: data.breed ?? current.breed,
-      type: data.type ?? current.type,
-      status: data.status ?? current.status,
-    };
-    farmStore.saveAnimal(updated);
-    return updated;
+    const res = await response.json();
+    if (!res.success || !res.data) {
+      throw new Error(res.message || "Failed to update animal.");
+    }
+    farmStore.saveAnimal(res.data);
+    return res.data;
   },
 
   async deleteAnimal(idOrTag: string, reason?: string): Promise<{ success: boolean; message: string }> {
     const q = reason ? `?reason=${encodeURIComponent(reason)}` : "";
-    const response = await fetch(apiUrl(`/animals/${encodeURIComponent(idOrTag)}${q}`), {
+    const response = await fetchWithTimeout(apiUrl(`/animals/${encodeURIComponent(idOrTag)}${q}`), {
       method: "DELETE",
       headers: getAuthHeaders(),
     });
@@ -322,55 +339,28 @@ export const farmService: FarmService = {
       const res = await response.json();
       farmStore.removeAnimal(idOrTag);
       return { success: true, message: res.message || "Animal archived successfully" };
-    } else {
-      const errJson = await response.json().catch(() => null);
-      throw new Error(errJson?.message || "Failed to delete/archive animal.");
     }
+    throw new Error(await parseErrorResponse(response, "Failed to delete/archive animal."));
   },
 
   async changeLifecycleStatus(
     id: string,
     data: ChangeLifecycleStatusData,
   ): Promise<Animal> {
-    try {
-      const response = await fetch(apiUrl(`/animals/${id}/lifecycle`), {
-        method: "PATCH",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(data),
-      });
-      if (response.ok) {
-        const res = await response.json();
-        if (res.success && res.data) {
-          farmStore.saveAnimal(res.data);
-          return res.data;
-        }
-      } else {
-        const errJson = await response.json().catch(() => null);
-        throw new Error(errJson?.message || "Failed to change lifecycle status.");
-      }
-    } catch (err: unknown) {
-      if (err instanceof Error && err.message !== "Failed to fetch") {
-        throw err;
-      }
+    const response = await fetchWithTimeout(apiUrl(`/animals/${id}/lifecycle`), {
+      method: "PATCH",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!response.ok) {
+      throw new Error(await parseErrorResponse(response, "Failed to change lifecycle status."));
     }
-
-    const current = farmStore.getAnimals().find((a) => a.id === id);
-    if (!current) throw new Error("Animal not found in local store.");
-    const isInactive =
-      data.status === "SOLD" ||
-      data.status === "DECEASED" ||
-      data.status === "RETIRED" ||
-      data.status === "ARCHIVED";
-    const updated: Animal = {
-      ...current,
-      lifecycleStatus: data.status,
-      lifecycleDate: data.effectiveDate || new Date().toISOString().split("T")[0],
-      lifecycleReason: data.reason,
-      lifecycleNotes: data.notes,
-      active: !isInactive,
-    };
-    farmStore.saveAnimal(updated);
-    return updated;
+    const res = await response.json();
+    if (!res.success || !res.data) {
+      throw new Error(res.message || "Failed to change lifecycle status.");
+    }
+    farmStore.saveAnimal(res.data);
+    return res.data;
   },
 
   async getAnimalMilkRecords(animalId: string): Promise<AnimalMilkRecordItem[]> {
@@ -444,6 +434,34 @@ export const farmService: FarmService = {
       // Fallback
     }
     return [];
+  },
+
+  async addAnimalHistory(
+    animalIdOrTag: string,
+    data: {
+      eventType: string;
+      eventDate: string;
+      title: string;
+      detail?: string;
+      badge?: string;
+    }
+  ): Promise<TimelineEvent> {
+    const res = await fetchWithTimeout(
+      apiUrl(`/animals/${encodeURIComponent(animalIdOrTag)}/history`),
+      {
+        method: "POST",
+        headers: getAuthHeaders(),
+        body: JSON.stringify(data),
+      },
+    );
+    if (!res.ok) {
+      throw new Error(await parseErrorResponse(res, "Failed to save history event."));
+    }
+    const j = await res.json();
+    if (!j.success || !j.data) {
+      throw new Error(j.message || "Failed to save history event.");
+    }
+    return j.data;
   },
 
   async getDashboard() {
@@ -548,44 +566,43 @@ export const farmService: FarmService = {
   },
 
   async recordMilk(record: any) {
-    try {
-      const targetDate = record.recordDate || record.date || new Date().toISOString().split("T")[0];
-      const shiftVal = record.shift || record.session || "Morning";
-      const normalizedShift = String(shiftVal).toLowerCase().includes("eve") ? "Evening" : "Morning";
+    const targetDate = record.recordDate || record.date || new Date().toISOString().split("T")[0];
+    const shiftVal = record.shift || record.session || "Morning";
+    const normalizedShift = String(shiftVal).toLowerCase().includes("eve") ? "Evening" : "Morning";
 
-      const res = await fetch(apiUrl("/milk"), {
-        method: "POST",
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          animalId: record.animalId,
-          cowNumber: record.cowNumber || record.tag,
-          tag: record.tag || record.cowNumber,
-          litres: record.litres,
-          shift: normalizedShift,
-          recordDate: targetDate,
-          quality: record.quality || "Normal",
-          notes: record.notes,
-        }),
-      });
-      if (res.ok) {
-        const j = await res.json();
-        if (j.success && j.data) {
-          const persisted: MilkRecord = {
-            id: j.data.id,
-            animalId: j.data.animalId,
-            animalName: j.data.animalName || record.animalName,
-            tag: j.data.animalTag || record.tag,
-            session: normalizedShift,
-            litres: j.data.litres,
-            recordedAt: j.data.recordDate,
-            quality: record.quality || "Normal",
-          };
-          farmStore.recordMilk(persisted);
-          return persisted;
-        }
-      }
-    } catch {}
-    return farmStore.recordMilk(record);
+    const res = await fetchWithTimeout(apiUrl("/milk"), {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({
+        animalId: record.animalId,
+        cowNumber: record.cowNumber || record.tag,
+        tag: record.tag || record.cowNumber,
+        litres: record.litres,
+        shift: normalizedShift,
+        recordDate: targetDate,
+        quality: record.quality || "Normal",
+        notes: record.notes,
+      }),
+    });
+    if (!res.ok) {
+      throw new Error(await parseErrorResponse(res, "Failed to record milk."));
+    }
+    const j = await res.json();
+    if (!j.success || !j.data) {
+      throw new Error(j.message || "Failed to record milk.");
+    }
+    const persisted: MilkRecord = {
+      id: j.data.id,
+      animalId: j.data.animalId,
+      animalName: j.data.animalName || record.animalName,
+      tag: j.data.animalTag || record.tag,
+      session: normalizedShift,
+      litres: j.data.litres,
+      recordedAt: j.data.recordDate,
+      quality: record.quality || "Normal",
+    };
+    farmStore.recordMilk(persisted);
+    return persisted;
   },
 
   async getStock() {
