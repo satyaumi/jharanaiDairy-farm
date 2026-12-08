@@ -15,6 +15,11 @@ import type {
   StockTransaction,
   FeedStockReport,
   FeedItemDetail,
+  AiAttempt,
+  PregnancyRecord,
+  CalvingRecord,
+  AnimalPregnancyOverview,
+  HerdPregnancySummary,
   Medicine,
   MedicineTransaction,
   MilkSummary,
@@ -150,6 +155,50 @@ export interface FarmService {
     notes?: string;
   }): Promise<any>;
   getFeedingRecords(date?: string): Promise<any[]>;
+  getHerdPregnancySummary(filter?: string, search?: string): Promise<HerdPregnancySummary | null>;
+  getAnimalPregnancyOverview(animalId: string): Promise<AnimalPregnancyOverview | null>;
+  recordAiAttempt(
+    animalId: string,
+    data: {
+      aiDate: string;
+      heatDate?: string;
+      bullUsed?: string;
+      performedBy?: string;
+      aiResult: "PENDING" | "SUCCESSFUL" | "FAILED";
+      remarks?: string;
+    }
+  ): Promise<AiAttempt>;
+  updateAiAttemptResult(
+    attemptId: string,
+    data: { aiResult: "PENDING" | "SUCCESSFUL" | "FAILED"; bullUsed?: string; remarks?: string }
+  ): Promise<AiAttempt>;
+  confirmPregnancy(
+    animalId: string,
+    data: {
+      aiAttemptId?: string;
+      confirmationDate: string;
+      confirmationResult: "POSITIVE" | "NEGATIVE";
+      confirmationMethod: "VETERINARY_EXAMINATION" | "ULTRASOUND" | "OTHER";
+      confirmedBy?: string;
+      remarks?: string;
+    }
+  ): Promise<PregnancyRecord>;
+  recordCalving(
+    animalId: string,
+    data: {
+      actualCalvingDate: string;
+      calvingTime?: string;
+      calvingOutcome: "NORMAL" | "ASSISTED" | "COMPLICATED";
+      calvingDetails?: string;
+      placentaStatus?: string;
+      calfCowNumber?: string;
+      calfSex?: "MALE" | "FEMALE";
+      calfDob?: string;
+      calfHealthStatus?: string;
+      remarks?: string;
+      registerCalf?: boolean;
+    }
+  ): Promise<CalvingRecord>;
 }
 
 export const farmService: FarmService = {
@@ -1055,6 +1104,120 @@ export const farmService: FarmService = {
       }
     } catch {}
     return [];
+  },
+
+  // -------------------------------------------------------------
+  // Breeding, Two-Stage Pregnancy Confirmation & Calving
+  // -------------------------------------------------------------
+  async getHerdPregnancySummary(filter = "ALL", search = ""): Promise<HerdPregnancySummary | null> {
+    try {
+      const qs = new URLSearchParams();
+      if (filter) qs.set("filter", filter);
+      if (search) qs.set("search", search);
+      const res = await fetch(apiUrl(`/breeding/summary?${qs.toString()}`), {
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && j.data) return j.data;
+      }
+    } catch {}
+    return null;
+  },
+
+  async getAnimalPregnancyOverview(animalId: string): Promise<AnimalPregnancyOverview | null> {
+    try {
+      const res = await fetch(apiUrl(`/breeding/animals/${animalId}/overview`), {
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && j.data) return j.data;
+      }
+    } catch {}
+    return null;
+  },
+
+  async recordAiAttempt(
+    animalId: string,
+    data: {
+      aiDate: string;
+      heatDate?: string;
+      bullUsed?: string;
+      performedBy?: string;
+      aiResult: "PENDING" | "SUCCESSFUL" | "FAILED";
+      remarks?: string;
+    }
+  ): Promise<AiAttempt> {
+    const res = await fetch(apiUrl(`/breeding/animals/${animalId}/ai-attempts`), {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    const j = await res.json();
+    if (!res.ok || !j.success) throw new Error(j.message || "Failed to record AI attempt");
+    return j.data;
+  },
+
+  async updateAiAttemptResult(
+    attemptId: string,
+    data: { aiResult: "PENDING" | "SUCCESSFUL" | "FAILED"; bullUsed?: string; remarks?: string }
+  ): Promise<AiAttempt> {
+    const res = await fetch(apiUrl(`/breeding/ai-attempts/${attemptId}/result`), {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    const j = await res.json();
+    if (!res.ok || !j.success) throw new Error(j.message || "Failed to update AI attempt");
+    return j.data;
+  },
+
+  async confirmPregnancy(
+    animalId: string,
+    data: {
+      aiAttemptId?: string;
+      confirmationDate: string;
+      confirmationResult: "POSITIVE" | "NEGATIVE";
+      confirmationMethod: "VETERINARY_EXAMINATION" | "ULTRASOUND" | "OTHER";
+      confirmedBy?: string;
+      remarks?: string;
+    }
+  ): Promise<PregnancyRecord> {
+    const res = await fetch(apiUrl(`/breeding/animals/${animalId}/pregnancy-confirmation`), {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    const j = await res.json();
+    if (!res.ok || !j.success) throw new Error(j.message || "Failed to save pregnancy confirmation");
+    return j.data;
+  },
+
+  async recordCalving(
+    animalId: string,
+    data: {
+      actualCalvingDate: string;
+      calvingTime?: string;
+      calvingOutcome: "NORMAL" | "ASSISTED" | "COMPLICATED";
+      calvingDetails?: string;
+      placentaStatus?: string;
+      calfCowNumber?: string;
+      calfSex?: "MALE" | "FEMALE";
+      calfDob?: string;
+      calfHealthStatus?: string;
+      remarks?: string;
+      registerCalf?: boolean;
+    }
+  ): Promise<CalvingRecord> {
+    const res = await fetch(apiUrl(`/breeding/animals/${animalId}/calving`), {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    const j = await res.json();
+    if (!res.ok || !j.success) throw new Error(j.message || "Failed to record calving");
+    return j.data;
   },
 };
 

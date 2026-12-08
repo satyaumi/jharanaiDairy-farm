@@ -62,6 +62,12 @@ public class AnimalDto {
     private String medicineDose;
     private Integer gestationDays;
     private Integer interCalvingDays;
+    private String pregnancyStatus;
+    private LocalDate pregnancyConfirmationDate;
+    private String pregnancyConfirmationMethod;
+    private String pregnancyConfirmedBy;
+    private UUID activePregnancyId;
+    private String gender;
     private String remarks;
 
     // Animal History details
@@ -169,6 +175,12 @@ public class AnimalDto {
                 .medicineDose(animal.getMedicineDose())
                 .gestationDays(animal.getGestationDays())
                 .interCalvingDays(animal.getInterCalvingDays())
+                .pregnancyStatus(animal.getPregnancyStatus())
+                .pregnancyConfirmationDate(animal.getPregnancyConfirmationDate())
+                .pregnancyConfirmationMethod(animal.getPregnancyConfirmationMethod())
+                .pregnancyConfirmedBy(animal.getPregnancyConfirmedBy())
+                .activePregnancyId(animal.getActivePregnancyId())
+                .gender(animal.getGender())
                 .remarks(animal.getRemarks())
                 .active(animal.isActive())
                 .createdAt(animal.getCreatedAt())

@@ -66,11 +66,19 @@ public class ExcelAnimalImportCompatibilityIntegrationTest {
     @Autowired
     private com.dairyfarm.app.modules.dataimport.repository.ImportBatchRepository importBatchRepository;
 
+    @Autowired
+    private com.dairyfarm.app.modules.alert.repository.FarmAlertRepository farmAlertRepository;
+
+    @Autowired
+    private com.dairyfarm.app.modules.alert.repository.FarmAlertReadRepository farmAlertReadRepository;
+
     private Farm testFarm;
     private User testUser;
 
     @BeforeEach
     void setUp() {
+        farmAlertReadRepository.deleteAll();
+        farmAlertRepository.deleteAll();
         animalHistoryRepository.deleteAll();
         milkRecordRepository.deleteAll();
         feedRecordRepository.deleteAll();

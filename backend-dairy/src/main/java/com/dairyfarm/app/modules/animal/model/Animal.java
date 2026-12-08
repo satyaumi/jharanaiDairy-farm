@@ -183,6 +183,24 @@ public class Animal extends AuditableEntity {
     @Column(name = "inter_calving_days")
     private Integer interCalvingDays;
 
+    @Column(name = "pregnancy_status", length = 60)
+    private String pregnancyStatus;
+
+    @Column(name = "pregnancy_confirmation_date")
+    private LocalDate pregnancyConfirmationDate;
+
+    @Column(name = "pregnancy_confirmation_method", length = 50)
+    private String pregnancyConfirmationMethod;
+
+    @Column(name = "pregnancy_confirmed_by", length = 150)
+    private String pregnancyConfirmedBy;
+
+    @Column(name = "active_pregnancy_id")
+    private UUID activePregnancyId;
+
+    @Column(name = "gender", length = 20)
+    private String gender;
+
     @Column(columnDefinition = "TEXT")
     private String remarks;
 
@@ -194,4 +212,19 @@ public class Animal extends AuditableEntity {
     @OrderBy("eventDate DESC")
     @Builder.Default
     private List<AnimalHistory> historyList = new ArrayList<>();
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "animal", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @Builder.Default
+    private List<com.dairyfarm.app.modules.breeding.model.AiAttempt> aiAttempts = new ArrayList<>();
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "animal", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @Builder.Default
+    private List<com.dairyfarm.app.modules.breeding.model.PregnancyRecord> pregnancyRecords = new ArrayList<>();
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "motherAnimal", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @Builder.Default
+    private List<com.dairyfarm.app.modules.breeding.model.CalvingRecord> calvingRecords = new ArrayList<>();
 }

@@ -86,6 +86,12 @@ export interface Animal {
   medicineDose?: string | undefined;
   gestationDays?: number | undefined;
   interCalvingDays?: number | undefined;
+  pregnancyStatus?: string | undefined;
+  pregnancyConfirmationDate?: string | undefined;
+  pregnancyConfirmationMethod?: string | undefined;
+  pregnancyConfirmedBy?: string | undefined;
+  activePregnancyId?: string | undefined;
+  gender?: string | undefined;
   remarks?: string | undefined;
 }
 
@@ -135,6 +141,12 @@ export interface UpdateAnimalData {
   medicineDose?: string | undefined;
   gestationDays?: number | undefined;
   interCalvingDays?: number | undefined;
+  pregnancyStatus?: string | undefined;
+  pregnancyConfirmationDate?: string | undefined;
+  pregnancyConfirmationMethod?: string | undefined;
+  pregnancyConfirmedBy?: string | undefined;
+  activePregnancyId?: string | undefined;
+  gender?: string | undefined;
   remarks?: string | undefined;
 }
 
@@ -410,5 +422,135 @@ export interface BulkMilkRecordItem {
   animalId: string;
   animalTag: string;
   litres: number;
+}
+
+export type PregnancyStatusCode =
+  | "NOT_INSEMINATED"
+  | "AI_PERFORMED_AWAITING_RESULT"
+  | "AI_SUCCESSFUL_AWAITING_CONFIRMATION"
+  | "PREGNANCY_CONFIRMED"
+  | "PREGNANCY_NEGATIVE"
+  | "CALVED_COMPLETED";
+
+export interface AiAttempt {
+  id: string;
+  animalId: string;
+  cowNumber: string;
+  attemptNumber: number;
+  aiDate: string;
+  heatDate?: string | undefined;
+  bullUsed?: string | undefined;
+  performedBy?: string | undefined;
+  aiResult: "PENDING" | "SUCCESSFUL" | "FAILED";
+  remarks?: string | undefined;
+  recordedByName?: string | undefined;
+  createdAt?: string | undefined;
+}
+
+export interface PregnancyRecord {
+  id: string;
+  animalId: string;
+  cowNumber: string;
+  aiAttemptId?: string | undefined;
+  successfulAiDate?: string | undefined;
+  bullUsed?: string | undefined;
+  status: PregnancyStatusCode;
+  confirmationDate?: string | undefined;
+  confirmationResult?: "POSITIVE" | "NEGATIVE" | undefined;
+  confirmationMethod?: string | undefined;
+  confirmedBy?: string | undefined;
+  expectedDeliveryDate?: string | undefined;
+  expectedDryingDate?: string | undefined;
+  actualCalvingDate?: string | undefined;
+  closedAt?: string | undefined;
+  remarks?: string | undefined;
+  recordedByName?: string | undefined;
+  createdAt?: string | undefined;
+}
+
+export interface CalvingRecord {
+  id: string;
+  motherAnimalId: string;
+  motherCowNumber: string;
+  pregnancyRecordId?: string | undefined;
+  calfAnimalId?: string | undefined;
+  calfCowNumber?: string | undefined;
+  actualCalvingDate: string;
+  calvingTime?: string | undefined;
+  calvingOutcome: "NORMAL" | "ASSISTED" | "COMPLICATED";
+  calvingDetails?: string | undefined;
+  placentaStatus?: string | undefined;
+  calfSex?: "MALE" | "FEMALE" | undefined;
+  calfDob?: string | undefined;
+  calfHealthStatus?: string | undefined;
+  gestationDays?: number | undefined;
+  interCalvingDays?: number | undefined;
+  remarks?: string | undefined;
+  recordedByName?: string | undefined;
+  createdAt?: string | undefined;
+}
+
+export interface AnimalPregnancyOverview {
+  animalId: string;
+  cowNumber: string;
+  breed: string;
+  age: string;
+  gender?: string | undefined;
+  maleAnimal: boolean;
+  pregnancyStatus: PregnancyStatusCode;
+  aiAttemptsCount: number;
+  successfulAiAttemptsCount: number;
+  lastAiDate?: string | undefined;
+  lastSuccessfulAiDate?: string | undefined;
+  bullUsed?: string | undefined;
+  confirmationDate?: string | undefined;
+  confirmationMethod?: string | undefined;
+  confirmedBy?: string | undefined;
+  confirmed: boolean;
+  expectedDeliveryDate?: string | undefined;
+  expectedDryingDate?: string | undefined;
+  preliminaryExpectedDeliveryDate?: string | undefined;
+  preliminaryExpectedDryingDate?: string | undefined;
+  gestationDaysCompleted?: number | undefined;
+  remainingDays?: number | undefined;
+  pregnancyProgressPercent?: number | undefined;
+  pregnancyStage?: "EARLY" | "MID" | "LATE" | "OVERDUE" | undefined;
+  gestationTargetDays: number;
+  dryingTargetDays: number;
+  warnings: string[];
+  activePregnancy?: PregnancyRecord | undefined;
+  aiAttempts: AiAttempt[];
+  pregnancyHistory: PregnancyRecord[];
+  calvingHistory: CalvingRecord[];
+}
+
+export interface PregnantCowRow {
+  animalId: string;
+  cowNumber: string;
+  breed: string;
+  age: string;
+  pen?: string | undefined;
+  pregnancyStatus: PregnancyStatusCode;
+  lastSuccessfulAiDate?: string | undefined;
+  bullUsed?: string | undefined;
+  confirmationStatus: string;
+  confirmationDate?: string | undefined;
+  expectedDeliveryDate?: string | undefined;
+  expectedDryingDate?: string | undefined;
+  gestationDays?: number | undefined;
+  remainingDays?: number | undefined;
+  pregnancyStage?: string | undefined;
+  warnings: string[];
+}
+
+export interface HerdPregnancySummary {
+  confirmedPregnant: number;
+  aiSuccessfulAwaitingConfirmation: number;
+  aiPending: number;
+  dueWithin30Days: number;
+  overdue: number;
+  recentlyCalved: number;
+  dryingSoon: number;
+  cows: PregnantCowRow[];
 }
 

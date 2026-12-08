@@ -22,6 +22,13 @@ import com.dairyfarm.app.modules.animal.dto.AnimalDto;
 import com.dairyfarm.app.modules.animal.model.AnimalHistory;
 import com.dairyfarm.app.modules.animal.model.HistoryEventType;
 import com.dairyfarm.app.modules.animal.repository.AnimalHistoryRepository;
+import com.dairyfarm.app.modules.breeding.model.AiAttempt;
+import com.dairyfarm.app.modules.breeding.model.CalvingRecord;
+import com.dairyfarm.app.modules.breeding.model.PregnancyRecord;
+import com.dairyfarm.app.modules.breeding.repository.AiAttemptRepository;
+import com.dairyfarm.app.modules.breeding.repository.CalvingRecordRepository;
+import com.dairyfarm.app.modules.breeding.repository.PregnancyRecordRepository;
+import com.dairyfarm.app.modules.breeding.service.BreedingService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.ss.usermodel.*;
@@ -51,6 +58,9 @@ public class ImportEngineService {
 
     private final AnimalRepository animalRepository;
     private final AnimalHistoryRepository animalHistoryRepository;
+    private final AiAttemptRepository aiAttemptRepository;
+    private final PregnancyRecordRepository pregnancyRecordRepository;
+    private final CalvingRecordRepository calvingRecordRepository;
     private final MilkRecordRepository milkRecordRepository;
     private final FeedRecordRepository feedRecordRepository;
     private final ImportBatchRepository importBatchRepository;
@@ -541,6 +551,7 @@ public class ImportEngineService {
 
                         Animal updatedCow = animalRepository.save(existing);
                         recordImportHistoryEvents(updatedCow, farm, user, birthDate, lastVaccinationDate, lastVaccineName, aiDate, bullUsed, lastCalvingDate, calfSex, medicineUsed, medicineDose);
+                        syncBreedingRecordsFromImport(updatedCow, farm, user, row, aiDate, heatDate, bullUsed, aiSuccess, lastCalvingDate, calfDob, calfSex, gestationDays, interCalvingDays);
                         updated++;
                         auditService.record("IMPORT_UPDATE_COW", "Animal", updatedCow.getId().toString(),
                                 "Updated cow " + cowTag + " from batch " + batchCode);
@@ -587,6 +598,7 @@ public class ImportEngineService {
                         Animal saved = animalRepository.save(builder.build());
                         animalMap.put(saved.getEarTag().toUpperCase(), saved);
                         recordImportHistoryEvents(saved, farm, user, birthDate, lastVaccinationDate, lastVaccineName, aiDate, bullUsed, lastCalvingDate, calfSex, medicineUsed, medicineDose);
+                        syncBreedingRecordsFromImport(saved, farm, user, row, aiDate, heatDate, bullUsed, aiSuccess, lastCalvingDate, calfDob, calfSex, gestationDays, interCalvingDays);
                         created++;
                         auditService.record("IMPORT_CREATE_COW", "Animal", saved.getId().toString(),
                                 "Created cow " + cowTag + " from batch " + batchCode);
@@ -736,6 +748,106 @@ public class ImportEngineService {
         }
         if (!events.isEmpty()) {
             animalHistoryRepository.saveAll(events);
+        }
+    }
+
+    private void syncBreedingRecordsFromImport(
+            Animal animal,
+            Farm farm,
+            User user,
+            Map<String, String> row,
+            LocalDate aiDate,
+            LocalDate heatDate,
+            String bullUsed,
+            Boolean aiSuccess,
+            LocalDate calvingDate,
+            LocalDate calfDob,
+            String calfSex,
+            Integer gestationDays,
+            Integer interCalvingDays
+    ) {
+        String aiDoneBy = row.get("ai_done_by");
+        String calvingTime = row.get("calving_time");
+        String calvingDetails = row.get("calving_details");
+        String placentaStatus = row.get("placenta");
+        String pregnancyDetails = row.get("pregnancy_details");
+        String byName = user != null ? user.getFullName() : "Excel Import";
+        UUID uid = user != null ? user.getId() : null;
+
+        if (aiDate != null && aiAttemptRepository.findByFarmIdAndAnimalIdAndAiDate(farm.getId(), animal.getId(), aiDate).isEmpty()) {
+            int nextNum = aiAttemptRepository.countByFarmIdAndAnimalId(farm.getId(), animal.getId()) + 1;
+            String aiResult = Boolean.TRUE.equals(aiSuccess) ? "SUCCESSFUL"
+                    : (Boolean.FALSE.equals(aiSuccess) ? "FAILED" : "PENDING");
+
+            AiAttempt attempt = aiAttemptRepository.save(AiAttempt.builder()
+                    .farm(farm)
+                    .animal(animal)
+                    .attemptNumber(nextNum)
+                    .aiDate(aiDate)
+                    .heatDate(heatDate)
+                    .bullUsed(bullUsed != null && !bullUsed.isBlank() ? bullUsed.trim() : null)
+                    .performedBy(aiDoneBy != null && !aiDoneBy.isBlank() ? aiDoneBy.trim() : byName)
+                    .aiResult(aiResult)
+                    .remarks(pregnancyDetails != null && !pregnancyDetails.isBlank() ? pregnancyDetails.trim() : null)
+                    .recordedByUserId(uid)
+                    .recordedByName(byName)
+                    .build());
+
+            if ("SUCCESSFUL".equals(aiResult)) {
+                LocalDate delivery = aiDate.plusDays(BreedingService.GESTATION_TARGET_DAYS);
+                LocalDate drying = aiDate.plusDays(BreedingService.DRYING_TARGET_DAYS);
+                PregnancyRecord preg = pregnancyRecordRepository.save(PregnancyRecord.builder()
+                        .farm(farm)
+                        .animal(animal)
+                        .aiAttempt(attempt)
+                        .successfulAiDate(aiDate)
+                        .bullUsed(attempt.getBullUsed())
+                        .status(BreedingService.STATUS_AI_SUCCESSFUL_AWAITING_CONFIRMATION)
+                        .expectedDeliveryDate(delivery)
+                        .expectedDryingDate(drying)
+                        .remarks(pregnancyDetails)
+                        .recordedByUserId(uid)
+                        .recordedByName(byName)
+                        .build());
+
+                if (animal.getPregnancyStatus() == null || animal.getPregnancyStatus().isBlank()
+                        || BreedingService.STATUS_NOT_INSEMINATED.equals(animal.getPregnancyStatus())) {
+                    animal.setPregnancyStatus(BreedingService.STATUS_AI_SUCCESSFUL_AWAITING_CONFIRMATION);
+                    animal.setActivePregnancyId(preg.getId());
+                    if (animal.getDueDate() == null) animal.setDueDate(delivery);
+                    if (animal.getDryingDate() == null) animal.setDryingDate(drying);
+                    animalRepository.save(animal);
+                }
+            } else if ("PENDING".equals(aiResult)
+                    && (animal.getPregnancyStatus() == null || animal.getPregnancyStatus().isBlank())) {
+                animal.setPregnancyStatus(BreedingService.STATUS_AI_PERFORMED_AWAITING_RESULT);
+                animalRepository.save(animal);
+            }
+        }
+
+        if (calvingDate != null && calvingRecordRepository.findByFarmIdAndMotherAnimalIdAndActualCalvingDate(farm.getId(), animal.getId(), calvingDate).isEmpty()) {
+            String outcome = "NORMAL";
+            if (calvingDetails != null) {
+                String dUpper = calvingDetails.toUpperCase();
+                if (dUpper.contains("COMPLICATED")) outcome = "COMPLICATED";
+                else if (dUpper.contains("ASSISTED")) outcome = "ASSISTED";
+            }
+            calvingRecordRepository.save(CalvingRecord.builder()
+                    .farm(farm)
+                    .motherAnimal(animal)
+                    .motherCowNumber(animal.getEarTag())
+                    .actualCalvingDate(calvingDate)
+                    .calvingTime(calvingTime)
+                    .calvingOutcome(outcome)
+                    .calvingDetails(calvingDetails)
+                    .placentaStatus(placentaStatus)
+                    .calfSex(calfSex != null && !calfSex.isBlank() ? calfSex.trim().toUpperCase() : null)
+                    .calfDob(calfDob != null ? calfDob : calvingDate)
+                    .gestationDays(gestationDays)
+                    .interCalvingDays(interCalvingDays)
+                    .recordedByUserId(uid)
+                    .recordedByName(byName)
+                    .build());
         }
     }
 
@@ -1082,7 +1194,17 @@ public class ImportEngineService {
                     target = "gestation_days";
                 } else if (norm.contains("intercalving")) {
                     target = "inter_calving_days";
-                } else if (norm.contains("remark") || norm.contains("calvingdetail") || norm.contains("notes") || norm.contains("placenta")) {
+                } else if (norm.contains("aidoneby") || norm.contains("inseminator") || norm.contains("performedby")) {
+                    target = "ai_done_by";
+                } else if (norm.equals("time") || norm.contains("calvingtime")) {
+                    target = "calving_time";
+                } else if (norm.contains("calvingdetail")) {
+                    target = "calving_details";
+                } else if (norm.contains("placenta")) {
+                    target = "placenta";
+                } else if (norm.contains("pregnancydetail")) {
+                    target = "pregnancy_details";
+                } else if (norm.contains("remark") || norm.contains("notes")) {
                     target = "remarks";
                 } else if (norm.contains("age")) {
                     target = "age";

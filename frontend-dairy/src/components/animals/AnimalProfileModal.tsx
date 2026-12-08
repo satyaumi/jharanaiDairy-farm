@@ -18,8 +18,10 @@ import {
   Edit3,
   ShieldAlert,
   Loader2,
+  Baby,
 } from "lucide-react";
 import { CowIcon } from "@/components/common/CowBrandLogo";
+import { PregnancyTabView } from "./PregnancyTabView";
 import {
   Dialog,
   DialogContent,
@@ -44,12 +46,15 @@ interface AnimalProfileModalProps {
   onRecordMilk?: (animal: Animal) => void;
   onEditAnimal?: (animal: Animal) => void;
   onLifecycleChange?: (animal: Animal) => void;
+  defaultTab?: TabType | undefined;
+  onDataUpdated?: (() => void) | undefined;
 }
 
 type TabType =
   | "basic"
   | "yielding"
   | "breeding"
+  | "pregnancy"
   | "health"
   | "feeding"
   | "vaccination"
@@ -61,12 +66,22 @@ export function AnimalProfileModal({
   onRecordMilk,
   onEditAnimal,
   onLifecycleChange,
+  defaultTab,
+  onDataUpdated,
 }: AnimalProfileModalProps) {
-  const [activeTab, setActiveTab] = useState<TabType>("basic");
+  const [activeTab, setActiveTab] = useState<TabType>(defaultTab || "basic");
   const [milkRecords, setMilkRecords] = useState<AnimalMilkRecordItem[]>([]);
   const [feedRecords, setFeedRecords] = useState<AnimalFeedRecordItem[]>([]);
   const [historyEvents, setHistoryEvents] = useState<TimelineEvent[]>([]);
   const [loadingRecords, setLoadingRecords] = useState(false);
+
+  useEffect(() => {
+    if (defaultTab) {
+      setActiveTab(defaultTab);
+    } else {
+      setActiveTab("basic");
+    }
+  }, [defaultTab, animal?.id]);
 
   // Fetch real database records when animal changes
   useEffect(() => {
@@ -99,6 +114,7 @@ export function AnimalProfileModal({
     { id: "basic", label: "Basic Info", icon: Info },
     { id: "yielding", label: "Yielding", icon: Milk },
     { id: "breeding", label: "Breeding", icon: Calendar },
+    { id: "pregnancy", label: "Pregnancy", icon: Baby },
     { id: "health", label: "Health", icon: HeartPulse },
     { id: "feeding", label: "Feeding", icon: Wheat },
     { id: "vaccination", label: "Vaccination", icon: ShieldCheck },
@@ -459,10 +475,16 @@ export function AnimalProfileModal({
                       Reproduction & Pregnancy Status
                     </p>
                     <p className="text-lg font-extrabold text-foreground">
-                      {animal.dueDate
-                        ? `Pregnant · Calving Expected on ${animal.dueDate}`
-                        : animal.type === "Pregnant"
-                        ? "Pregnant · Confirmed"
+                      {animal.pregnancyStatus === "PREGNANCY_CONFIRMED"
+                        ? `Pregnancy Confirmed${animal.dueDate ? ` · Expected Delivery ${animal.dueDate}` : ""}`
+                        : animal.pregnancyStatus === "AI_SUCCESSFUL_AWAITING_CONFIRMATION"
+                        ? "AI Successful — Awaiting Veterinary Confirmation"
+                        : animal.pregnancyStatus === "AI_PERFORMED_AWAITING_RESULT"
+                        ? "AI Performed — Awaiting Result"
+                        : animal.pregnancyStatus === "CALVED_COMPLETED"
+                        ? "Calved / Pregnancy Completed"
+                        : animal.pregnancyStatus === "PREGNANCY_NEGATIVE"
+                        ? "Pregnancy Negative — Open for AI"
                         : "Open / Insemination window open"}
                     </p>
                   </div>
@@ -494,7 +516,7 @@ export function AnimalProfileModal({
                   <div className="flex justify-between py-1 border-b border-border/40">
                     <span className="text-muted-foreground">AI Attempts & Result:</span>
                     <span className="font-semibold text-foreground">
-                      {animal.aiAttemptsCount ?? 1} Attempt(s) · {animal.aiSuccess !== undefined ? (animal.aiSuccess ? "Success (Pregnant)" : "Not Successful") : "Pending"}
+                      {animal.aiAttemptsCount ?? 0} Attempt(s) · {animal.aiSuccess !== undefined ? (animal.aiSuccess ? "AI Successful" : "Not Successful") : "Pending"}
                     </span>
                   </div>
                   <div className="flex justify-between py-1 border-b border-border/40">
@@ -548,6 +570,16 @@ export function AnimalProfileModal({
                 </div>
               </div>
             </div>
+          )}
+
+          {/* 3B. PREGNANCY (TWO-STAGE CONFIRMATION, PROGRESS & CALVING) */}
+          {activeTab === "pregnancy" && (
+            <PregnancyTabView
+              animal={animal}
+              onDataUpdated={() => {
+                onDataUpdated?.();
+              }}
+            />
           )}
 
           {/* 4. HEALTH (REAL DATABASE-DRIVEN) */}

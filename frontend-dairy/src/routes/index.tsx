@@ -114,6 +114,7 @@ export function FarmApp() {
   const [alerts, setAlerts] = useState<FarmAlert[]>([]);
   const [recentMilk, setRecentMilk] = useState<MilkRecord[]>([]);
   const [stockItems, setStockItems] = useState<StockItem[]>([]);
+  const [profileDefaultTab, setProfileDefaultTab] = useState<"basic" | "pregnancy">("basic");
 
   // Resolve selected animal from URL search parameter ?cow=... or fallback to local
   const selectedAnimal = useMemo(() => {
@@ -377,7 +378,14 @@ export function FarmApp() {
               <AnimalListView
                 animals={animals}
                 recentMilk={recentMilk}
-                onSelectAnimal={handleSelectAnimal}
+                onSelectAnimal={(a) => {
+                  setProfileDefaultTab("basic");
+                  handleSelectAnimal(a);
+                }}
+                onSelectAnimalPregnancy={(a) => {
+                  setProfileDefaultTab("pregnancy");
+                  handleSelectAnimal(a);
+                }}
                 onAddNew={!isOwner ? () => handleOpenQuickAdd("add-animal") : undefined}
                 onRecordMilk={!isOwner ? () => handleOpenQuickAdd("record-milk") : undefined}
                 onEditAnimal={
@@ -524,6 +532,8 @@ export function FarmApp() {
 
       <AnimalProfileModal
         animal={selectedAnimal}
+        defaultTab={profileDefaultTab}
+        onDataUpdated={loadData}
         onOpenChange={(open) => !open && handleSelectAnimal(null)}
         onRecordMilk={() => handleOpenQuickAdd("record-milk")}
         onEditAnimal={

@@ -17,12 +17,14 @@ import {
   Trash2,
   Download,
   UploadCloud,
+  Baby,
 } from "lucide-react";
 import { CowIcon } from "@/components/common/CowBrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Animal, MilkRecord } from "@/types/farm";
 import { CowPerformanceGroupsView } from "./CowPerformanceGroupsView";
+import { HerdPregnancyView } from "./HerdPregnancyView";
 import { useAuth } from "@/context/AuthContext";
 import { farmService } from "@/services/farm-service";
 import { notify } from "@/lib/notify";
@@ -48,6 +50,7 @@ interface AnimalListViewProps {
   animals: Animal[];
   recentMilk?: MilkRecord[];
   onSelectAnimal: (animal: Animal) => void;
+  onSelectAnimalPregnancy?: ((animal: Animal) => void) | undefined;
   onAddNew?: () => void;
   onRecordMilk: (animal: Animal) => void;
   onEditAnimal?: (animal: Animal) => void;
@@ -60,6 +63,7 @@ export function AnimalListView({
   animals,
   recentMilk = [],
   onSelectAnimal,
+  onSelectAnimalPregnancy,
   onAddNew,
   onRecordMilk,
   onEditAnimal,
@@ -100,7 +104,7 @@ export function AnimalListView({
     }
   };
 
-  const [activeTab, setActiveTab] = useState<"inventory" | "performance">("inventory");
+  const [activeTab, setActiveTab] = useState<"inventory" | "pregnancy" | "performance">("inventory");
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState<string>("Active");
   const [sortOption, setSortOption] = useState<AnimalSortOption>("recently-added");
@@ -132,7 +136,9 @@ export function AnimalListView({
     (a) => a.active !== false && a.type === "Lactating",
   ).length;
   const pregnantCount = animals.filter(
-    (a) => a.active !== false && a.type === "Pregnant",
+    (a) =>
+      a.active !== false &&
+      (a.type === "Pregnant" || a.pregnancyStatus === "PREGNANCY_CONFIRMED"),
   ).length;
   const calvesCount = animals.filter(
     (a) => a.active !== false && a.type === "Calf",
@@ -160,7 +166,10 @@ export function AnimalListView({
       if (activeFilter === "Lactating")
         return animal.active !== false && animal.type === "Lactating";
       if (activeFilter === "Pregnant")
-        return animal.active !== false && animal.type === "Pregnant";
+        return (
+          animal.active !== false &&
+          (animal.type === "Pregnant" || animal.pregnancyStatus === "PREGNANCY_CONFIRMED")
+        );
       if (activeFilter === "Calves")
         return animal.active !== false && animal.type === "Calf";
       if (activeFilter === "Sick")
@@ -288,6 +297,19 @@ export function AnimalListView({
 
         <button
           type="button"
+          onClick={() => setActiveTab("pregnancy")}
+          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+            activeTab === "pregnancy"
+              ? "bg-[#E99A20] text-white shadow-xs font-bold"
+              : "text-[#738087] hover:text-[#18343B] hover:bg-[#FFF7EF]"
+          }`}
+        >
+          <Baby className="size-3.5" />
+          <span>Pregnancy & Breeding</span>
+        </button>
+
+        <button
+          type="button"
           onClick={() => setActiveTab("performance")}
           className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
             activeTab === "performance"
@@ -300,7 +322,14 @@ export function AnimalListView({
         </button>
       </div>
 
-      {activeTab === "performance" ? (
+      {activeTab === "pregnancy" ? (
+        <HerdPregnancyView
+          animals={animals}
+          onSelectAnimalPregnancy={(a) =>
+            onSelectAnimalPregnancy ? onSelectAnimalPregnancy(a) : onSelectAnimal(a)
+          }
+        />
+      ) : activeTab === "performance" ? (
         <CowPerformanceGroupsView
           animals={animals}
           recentMilk={recentMilk}
