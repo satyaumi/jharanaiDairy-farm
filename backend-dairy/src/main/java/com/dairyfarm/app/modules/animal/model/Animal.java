@@ -201,6 +201,33 @@ public class Animal extends AuditableEntity {
     @Column(name = "gender", length = 20)
     private String gender;
 
+    @Column(name = "assigned_milk_group_code", length = 10)
+    private String assignedMilkGroupCode;
+
+    @Column(name = "previous_milk_group_code", length = 10)
+    private String previousMilkGroupCode;
+
+    @Column(name = "last_group_review_date")
+    private LocalDate lastGroupReviewDate;
+
+    @Column(name = "next_group_review_date")
+    private LocalDate nextGroupReviewDate;
+
+    @Column(name = "group_review_status", length = 40)
+    private String groupReviewStatus;
+
+    @Column(name = "growth_stage_id")
+    private UUID growthStageId;
+
+    @Column(name = "growth_stage_name", length = 100)
+    private String growthStageName;
+
+    @Column(name = "previous_weight_kg", precision = 7, scale = 2)
+    private BigDecimal previousWeightKg;
+
+    @Column(name = "last_weight_date")
+    private LocalDate lastWeightDate;
+
     @Column(columnDefinition = "TEXT")
     private String remarks;
 
@@ -227,4 +254,24 @@ public class Animal extends AuditableEntity {
     @OneToMany(mappedBy = "motherAnimal", cascade = CascadeType.REMOVE, orphanRemoval = true)
     @Builder.Default
     private List<com.dairyfarm.app.modules.breeding.model.CalvingRecord> calvingRecords = new ArrayList<>();
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "animal", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @Builder.Default
+    private List<com.dairyfarm.app.modules.classification.model.MilkGroupHistory> milkGroupHistories = new ArrayList<>();
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "animal", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @Builder.Default
+    private List<com.dairyfarm.app.modules.classification.model.GroupReviewRecord> groupReviewRecords = new ArrayList<>();
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "animal", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @Builder.Default
+    private List<com.dairyfarm.app.modules.classification.model.AnimalWeightRecord> weightRecords = new ArrayList<>();
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @OneToMany(mappedBy = "animal", cascade = CascadeType.REMOVE, orphanRemoval = true)
+    @Builder.Default
+    private List<com.dairyfarm.app.modules.classification.model.AnimalGrowthStageHistory> growthStageHistories = new ArrayList<>();
 }

@@ -237,9 +237,11 @@ public class MilkController {
             }
 
             if (!"ALL".equals(cleanGroup) && !cleanGroup.isEmpty()) {
+                String assignedCode = a.getAssignedMilkGroupCode() != null ? a.getAssignedMilkGroupCode().toUpperCase() : "";
                 String groupCode = a.getGroup() != null && a.getGroup().getCode() != null
                         ? a.getGroup().getCode().toUpperCase() : "";
-                boolean groupMatch = groupCode.equals("GRP-" + cleanGroup)
+                boolean groupMatch = assignedCode.equals(cleanGroup)
+                        || groupCode.equals("GRP-" + cleanGroup)
                         || groupName.toUpperCase().contains("GROUP " + cleanGroup)
                         || groupName.toUpperCase().equals(cleanGroup);
                 if (!groupMatch) continue;

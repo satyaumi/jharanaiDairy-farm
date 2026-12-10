@@ -35,6 +35,16 @@ public class AnimalGroup extends AuditableEntity {
     @Column(columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "min_milk_litres", precision = 6, scale = 2)
+    private java.math.BigDecimal minMilkLitres;
+
+    @Column(name = "max_milk_litres", precision = 6, scale = 2)
+    private java.math.BigDecimal maxMilkLitres;
+
+    @Builder.Default
+    @Column(name = "sort_order", nullable = false)
+    private Integer sortOrder = 0;
+
     @Builder.Default
     @Column(nullable = false)
     private boolean active = true;

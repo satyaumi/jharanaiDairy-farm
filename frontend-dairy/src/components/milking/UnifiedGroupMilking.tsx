@@ -5,8 +5,6 @@ import {
   Calendar,
   Users,
   Search,
-  Plus,
-  Minus,
   Check,
   AlertTriangle,
   RefreshCw,
@@ -22,11 +20,6 @@ import { notify as toast } from "@/lib/notify";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import {
-  evaluateCowGrade,
-  DEFAULT_THRESHOLDS,
-  PerformanceThresholds,
-} from "@/lib/performance-grading";
 import {
   useActionStatus,
   ActionSubmitButton,
@@ -65,11 +58,14 @@ export function isEligibleLactating(animal: Animal): boolean {
 export function classifyAnimalGroup(
   animal: Animal,
   dbGroups: AnimalGroup[],
-  records: MilkRecord[],
-  thresholds: PerformanceThresholds = DEFAULT_THRESHOLDS
-): "A" | "B" | "C" | "D" | "E" | "F" {
-  if ((animal as any).groupId) {
-    const matched = dbGroups.find((g) => g.id === (animal as any).groupId);
+): "A" | "B" | "C" | "D" | "E" | "F" | "UNASSIGNED" {
+  const manual = (animal.assignedMilkGroupCode || "").trim().toUpperCase();
+  if (["A", "B", "C", "D", "E", "F"].includes(manual)) {
+    return manual as "A" | "B" | "C" | "D" | "E" | "F";
+  }
+
+  if (animal.groupId) {
+    const matched = dbGroups.find((g) => g.id === animal.groupId);
     if (matched) {
       const code = (matched.code || "").toUpperCase();
       const name = (matched.name || "").toUpperCase();
@@ -82,12 +78,7 @@ export function classifyAnimalGroup(
     }
   }
 
-  const evalResult = evaluateCowGrade(animal, records, thresholds);
-  if (["A", "B", "C", "D", "E", "F"].includes(evalResult.grade)) {
-    return evalResult.grade as "A" | "B" | "C" | "D" | "E" | "F";
-  }
-
-  return "F";
+  return "UNASSIGNED";
 }
 
 export interface UnifiedGroupMilkingProps {
@@ -164,14 +155,14 @@ export const UnifiedGroupMilking: React.FC<UnifiedGroupMilkingProps> = ({
     return animals.filter(isEligibleLactating);
   }, [animals]);
 
-  // Group membership map
+  // Group membership map (manual assignment only — never auto-reassigned by yield)
   const animalGroupMap = useMemo(() => {
-    const map = new Map<string, "A" | "B" | "C" | "D" | "E" | "F">();
+    const map = new Map<string, "A" | "B" | "C" | "D" | "E" | "F" | "UNASSIGNED">();
     eligibleAnimals.forEach((a) => {
-      map.set(a.id, classifyAnimalGroup(a, dbGroups, records));
+      map.set(a.id, classifyAnimalGroup(a, dbGroups));
     });
     return map;
-  }, [eligibleAnimals, dbGroups, records]);
+  }, [eligibleAnimals, dbGroups]);
 
   // Animals belonging to current tab
   const tabAnimals = useMemo(() => {
@@ -642,60 +633,24 @@ export const UnifiedGroupMilking: React.FC<UnifiedGroupMilkingProps> = ({
               </label>
 
               <div>
-                <span className="text-[11px] font-bold text-muted-foreground">Milk Yield:</span>
+                <span className="text-[11px] font-bold text-muted-foreground">Milk Quantity (Litres):</span>
                 <div className="relative mt-1">
                   <Input
-                    type="text"
+                    type="number"
+                    step="0.1"
+                    min="0"
                     inputMode="decimal"
-                    placeholder="0.0"
+                    placeholder="e.g. 15.0"
                     disabled={isOwner || actionStatus.isSubmitting}
                     value={singleLitres}
-                    onChange={(e) => {
-                      const v = e.target.value;
-                      if (v === "" || /^\d*\.?\d*$/.test(v)) {
-                        setSingleLitres(v);
-                      }
-                    }}
-                    className="h-12 rounded-xl bg-background pr-10 text-xl font-black text-foreground text-center"
+                    onChange={(e) => setSingleLitres(e.target.value)}
+                    className="h-12 rounded-xl bg-background pr-14 text-xl font-black text-foreground text-center"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-black text-muted-foreground">
-                    L
+                    Litres
                   </span>
                 </div>
               </div>
-
-              {/* Quick Stepper Buttons */}
-              {!isOwner && (
-                <div className="flex gap-1.5 pt-0.5">
-                  {[0.5, 1.0, 2.0, 5.0].map((step) => (
-                    <Button
-                      key={step}
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      disabled={actionStatus.isSubmitting}
-                      onClick={() => {
-                        const cur = parseFloat(singleLitres || "0") || 0;
-                        const next = Math.max(0, +(cur + step).toFixed(1));
-                        setSingleLitres(String(next));
-                      }}
-                      className="flex-1 h-9 rounded-xl border-border/80 text-xs font-bold active:scale-95"
-                    >
-                      +{step} L
-                    </Button>
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={actionStatus.isSubmitting}
-                    onClick={() => setSingleLitres("")}
-                    className="h-9 rounded-xl border-border/80 text-xs font-bold"
-                  >
-                    Clear
-                  </Button>
-                </div>
-              )}
 
               {/* Quality & Notes */}
               <div className="grid grid-cols-2 gap-2 pt-1">

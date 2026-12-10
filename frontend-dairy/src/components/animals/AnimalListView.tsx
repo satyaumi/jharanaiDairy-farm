@@ -18,13 +18,15 @@ import {
   Download,
   UploadCloud,
   Baby,
+  Scale,
 } from "lucide-react";
 import { CowIcon } from "@/components/common/CowBrandLogo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Animal, MilkRecord } from "@/types/farm";
-import { CowPerformanceGroupsView } from "./CowPerformanceGroupsView";
 import { HerdPregnancyView } from "./HerdPregnancyView";
+import { MilkGroupManagementView } from "./MilkGroupManagementView";
+import { AnimalGrowthManagementView } from "./AnimalGrowthManagementView";
 import { useAuth } from "@/context/AuthContext";
 import { farmService } from "@/services/farm-service";
 import { notify } from "@/lib/notify";
@@ -104,10 +106,10 @@ export function AnimalListView({
     }
   };
 
-  const [activeTab, setActiveTab] = useState<"inventory" | "pregnancy" | "performance">(() => {
+  const [activeTab, setActiveTab] = useState<"inventory" | "pregnancy" | "performance" | "growth">(() => {
     try {
       const saved = sessionStorage.getItem("jharanai_herd_tab");
-      if (saved === "pregnancy" || saved === "performance" || saved === "inventory") return saved;
+      if (saved === "pregnancy" || saved === "performance" || saved === "growth" || saved === "inventory") return saved;
     } catch {}
     return "inventory";
   });
@@ -339,7 +341,20 @@ export function AnimalListView({
           }`}
         >
           <Award className="size-3.5" />
-          <span>Milk Performance Groups (A–F)</span>
+          <span>Milk Performance Groups</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("growth")}
+          className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
+            activeTab === "growth"
+              ? "bg-[#E99A20] text-white shadow-xs font-bold"
+              : "text-[#738087] hover:text-[#18343B] hover:bg-[#FFF7EF]"
+          }`}
+        >
+          <Scale className="size-3.5" />
+          <span>Animal Growth & Weight</span>
         </button>
       </div>
 
@@ -351,11 +366,16 @@ export function AnimalListView({
           }
         />
       ) : activeTab === "performance" ? (
-        <CowPerformanceGroupsView
+        <MilkGroupManagementView
           animals={animals}
-          recentMilk={recentMilk}
           onSelectAnimal={onSelectAnimal}
-          onRecordMilk={onRecordMilk}
+          onDataUpdated={() => onRefresh?.()}
+        />
+      ) : activeTab === "growth" ? (
+        <AnimalGrowthManagementView
+          animals={animals}
+          onSelectAnimal={onSelectAnimal}
+          onDataUpdated={() => onRefresh?.()}
         />
       ) : (
         <>

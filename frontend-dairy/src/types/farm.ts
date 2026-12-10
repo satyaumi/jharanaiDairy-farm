@@ -92,6 +92,15 @@ export interface Animal {
   pregnancyConfirmedBy?: string | undefined;
   activePregnancyId?: string | undefined;
   gender?: string | undefined;
+  assignedMilkGroupCode?: string | undefined;
+  previousMilkGroupCode?: string | undefined;
+  lastGroupReviewDate?: string | undefined;
+  nextGroupReviewDate?: string | undefined;
+  groupReviewStatus?: string | undefined;
+  growthStageId?: string | undefined;
+  growthStageName?: string | undefined;
+  previousWeightKg?: number | undefined;
+  lastWeightDate?: string | undefined;
   remarks?: string | undefined;
 }
 
@@ -147,6 +156,15 @@ export interface UpdateAnimalData {
   pregnancyConfirmedBy?: string | undefined;
   activePregnancyId?: string | undefined;
   gender?: string | undefined;
+  assignedMilkGroupCode?: string | undefined;
+  previousMilkGroupCode?: string | undefined;
+  lastGroupReviewDate?: string | undefined;
+  nextGroupReviewDate?: string | undefined;
+  groupReviewStatus?: string | undefined;
+  growthStageId?: string | undefined;
+  growthStageName?: string | undefined;
+  previousWeightKg?: number | undefined;
+  lastWeightDate?: string | undefined;
   remarks?: string | undefined;
 }
 
@@ -552,5 +570,146 @@ export interface HerdPregnancySummary {
   recentlyCalved: number;
   dryingSoon: number;
   cows: PregnantCowRow[];
+}
+
+export interface MilkGroupConfig {
+  id: string;
+  code: string;
+  name: string;
+  description?: string | undefined;
+  minMilkLitres?: number | undefined;
+  maxMilkLitres?: number | undefined;
+  sortOrder: number;
+  active: boolean;
+  animalCount: number;
+}
+
+export interface MilkGroupHistoryItem {
+  id: string;
+  animalId: string;
+  cowNumber: string;
+  previousGroupCode?: string | undefined;
+  newGroupCode: string;
+  previousAvgProduction?: number | undefined;
+  currentAvgProduction?: number | undefined;
+  effectiveDate: string;
+  reason: string;
+  updatedByName?: string | undefined;
+  createdAt?: string | undefined;
+}
+
+export interface GroupReviewItem {
+  animalId: string;
+  cowNumber: string;
+  breed: string;
+  currentGroup?: string | undefined;
+  suggestedGroup?: string | undefined;
+  latestMilkProduction: number;
+  healthCondition: string;
+  pregnancyStage: string;
+  lastReviewDate?: string | undefined;
+  nextReviewDate?: string | undefined;
+  reviewStatus: "REVIEW_SCHEDULED" | "DUE_FOR_REVIEW" | "REVIEW_COMPLETED" | "REVIEW_OVERDUE";
+}
+
+export interface GroupReviewOverview {
+  intervalDays: number;
+  dueCount: number;
+  overdueCount: number;
+  completedCount: number;
+  scheduledCount: number;
+  animals: GroupReviewItem[];
+  history: Array<{
+    id: string;
+    cowNumber: string;
+    reviewDate: string;
+    nextReviewDate: string;
+    previousGroupCode?: string | undefined;
+    assignedGroupCode?: string | undefined;
+    latestMilkProduction?: number | undefined;
+    groupChanged: boolean;
+    reviewNotes?: string | undefined;
+    reviewedByName?: string | undefined;
+  }>;
+}
+
+export interface GrowthStageConfig {
+  id: string;
+  code: string;
+  name: string;
+  minWeightKg: number;
+  maxWeightKg?: number | undefined;
+  targetBreed?: string | undefined;
+  minAgeMonths?: number | undefined;
+  maxAgeMonths?: number | undefined;
+  description?: string | undefined;
+  sortOrder: number;
+  active: boolean;
+  animalCount: number;
+}
+
+export interface AnimalWeightRecord {
+  id: string;
+  measurementDate: string;
+  currentWeightKg: number;
+  previousWeightKg?: number | undefined;
+  weightDifferenceKg?: number | undefined;
+  daysBetween?: number | undefined;
+  averageDailyGainKg?: number | undefined;
+  growthStageName?: string | undefined;
+  recordedByName?: string | undefined;
+  remarks?: string | undefined;
+}
+
+export interface AnimalGrowthOverview {
+  animalId: string;
+  cowNumber: string;
+  breed: string;
+  currentWeightKg?: number | undefined;
+  previousWeightKg?: number | undefined;
+  weightGainKg?: number | undefined;
+  averageDailyGainKg?: number | undefined;
+  lastMeasurementDate?: string | undefined;
+  currentGrowthStageId?: string | undefined;
+  currentGrowthStageName?: string | undefined;
+  suggestedGrowthStageId?: string | undefined;
+  suggestedGrowthStageName?: string | undefined;
+  nextReviewDate?: string | undefined;
+  weightHistory: AnimalWeightRecord[];
+  stageHistory: Array<{
+    id: string;
+    previousStageName?: string | undefined;
+    newStageName: string;
+    weightAtChangeKg?: number | undefined;
+    effectiveDate: string;
+    reason?: string | undefined;
+    updatedByName?: string | undefined;
+  }>;
+}
+
+export interface PerformanceCowRow {
+  animalId: string;
+  cowNumber: string;
+  breed: string;
+  animalType?: string | undefined;
+  avgDailyMilk: number;
+  recordsCount: number;
+  currentGroup?: string | undefined;
+  previousGroup?: string | undefined;
+  suggestedGroup?: string | undefined;
+  pregnancyStatus: string;
+  healthStatus: string;
+  lastReviewDate?: string | undefined;
+  nextReviewDate?: string | undefined;
+  reviewStatus: string;
+  dryOrCalf: boolean;
+  sickOrRecovering: boolean;
+}
+
+export interface PerformanceOverview {
+  period: string;
+  fromDate: string;
+  toDate: string;
+  rows: PerformanceCowRow[];
 }
 

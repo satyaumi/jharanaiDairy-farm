@@ -19,9 +19,11 @@ import {
   ShieldAlert,
   Loader2,
   Baby,
+  Scale,
 } from "lucide-react";
 import { CowIcon } from "@/components/common/CowBrandLogo";
 import { PregnancyTabView } from "./PregnancyTabView";
+import { GrowthTabView } from "./GrowthTabView";
 import {
   Dialog,
   DialogContent,
@@ -56,6 +58,7 @@ type TabType =
   | "yielding"
   | "breeding"
   | "pregnancy"
+  | "growth"
   | "health"
   | "feeding"
   | "vaccination"
@@ -117,6 +120,7 @@ export function AnimalProfileModal({
     { id: "yielding", label: "Yielding", icon: Milk },
     { id: "breeding", label: "Breeding", icon: Calendar },
     { id: "pregnancy", label: "Pregnancy", icon: Baby },
+    { id: "growth", label: "Growth & Weight", icon: Scale },
     { id: "health", label: "Health", icon: HeartPulse },
     { id: "feeding", label: "Feeding", icon: Wheat },
     { id: "vaccination", label: "Vaccination", icon: ShieldCheck },
@@ -580,6 +584,16 @@ export function AnimalProfileModal({
           {/* 3B. PREGNANCY (TWO-STAGE CONFIRMATION, PROGRESS & CALVING) */}
           {activeTab === "pregnancy" && (
             <PregnancyTabView
+              animal={animal}
+              onDataUpdated={() => {
+                onDataUpdated?.();
+              }}
+            />
+          )}
+
+          {/* 3C. GROWTH & WEIGHT (SEPARATE WEIGHT-BASED TRACKING) */}
+          {activeTab === "growth" && (
+            <GrowthTabView
               animal={animal}
               onDataUpdated={() => {
                 onDataUpdated?.();

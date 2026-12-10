@@ -22,6 +22,9 @@ public interface MilkRecordRepository extends JpaRepository<MilkRecord, UUID> {
 
     List<MilkRecord> findByFarmIdAndAnimalIdOrderByRecordDateDescCreatedAtDesc(UUID farmId, UUID animalId);
 
+    List<MilkRecord> findByFarmIdAndAnimalIdAndRecordDateBetweenOrderByRecordDateDescCreatedAtDesc(
+            UUID farmId, UUID animalId, LocalDate startDate, LocalDate endDate);
+
     List<MilkRecord> findByFarmIdAndRecordDateOrderByRecordDateDescCreatedAtDesc(UUID farmId, LocalDate recordDate);
 
     List<MilkRecord> findByFarmIdAndRecordDateAndShift(UUID farmId, LocalDate recordDate, String shift);

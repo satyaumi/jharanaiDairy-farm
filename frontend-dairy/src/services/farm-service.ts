@@ -20,6 +20,12 @@ import type {
   CalvingRecord,
   AnimalPregnancyOverview,
   HerdPregnancySummary,
+  MilkGroupConfig,
+  MilkGroupHistoryItem,
+  GroupReviewOverview,
+  GrowthStageConfig,
+  AnimalGrowthOverview,
+  PerformanceOverview,
   Medicine,
   MedicineTransaction,
   MilkSummary,
@@ -244,6 +250,56 @@ export interface FarmService {
       registerCalf?: boolean;
     }
   ): Promise<CalvingRecord>;
+  getMilkGroups(): Promise<MilkGroupConfig[]>;
+  updateMilkGroup(
+    id: string,
+    data: {
+      name?: string;
+      description?: string;
+      minMilkLitres?: number | null;
+      maxMilkLitres?: number | null;
+      active?: boolean;
+    }
+  ): Promise<MilkGroupConfig>;
+  assignAnimalMilkGroup(
+    animalId: string,
+    data: { newGroupCode: string; reason: string; effectiveDate?: string }
+  ): Promise<MilkGroupHistoryItem>;
+  getMilkGroupHistory(animalId?: string): Promise<MilkGroupHistoryItem[]>;
+  getReviewSettings(): Promise<{ reviewIntervalDays: number }>;
+  updateReviewSettings(reviewIntervalDays: number): Promise<{ reviewIntervalDays: number }>;
+  getGroupReviews(status?: string): Promise<GroupReviewOverview | null>;
+  completeGroupReview(
+    animalId: string,
+    data: { newGroupCode?: string; reason?: string; reviewDate?: string; reviewNotes?: string }
+  ): Promise<any>;
+  getGrowthStages(): Promise<GrowthStageConfig[]>;
+  saveGrowthStage(
+    id: string | null,
+    data: {
+      name: string;
+      minWeightKg: number;
+      maxWeightKg?: number | null;
+      targetBreed?: string;
+      description?: string;
+      active?: boolean;
+    }
+  ): Promise<GrowthStageConfig>;
+  getAnimalGrowthOverview(animalId: string): Promise<AnimalGrowthOverview | null>;
+  recordAnimalWeight(
+    animalId: string,
+    data: {
+      measurementDate: string;
+      currentWeightKg: number;
+      growthStageId?: string;
+      remarks?: string;
+    }
+  ): Promise<any>;
+  assignAnimalGrowthStage(
+    animalId: string,
+    data: { growthStageId: string; effectiveDate?: string; reason?: string }
+  ): Promise<any>;
+  getPerformanceOverview(params?: { period?: string; filter?: string; search?: string }): Promise<PerformanceOverview | null>;
 }
 
 export const farmService: FarmService = {
@@ -1235,6 +1291,182 @@ export const farmService: FarmService = {
     const j = await res.json();
     if (!res.ok || !j.success) throw new Error(j.message || "Failed to record calving");
     return j.data;
+  },
+
+  // -------------------------------------------------------------
+  // Manual Milk Groups, Periodic Reviews & Separate Animal Growth
+  // -------------------------------------------------------------
+  async getMilkGroups(): Promise<MilkGroupConfig[]> {
+    try {
+      const res = await fetchWithTimeout(apiUrl("/classification/milk-groups"), { headers: getAuthHeaders() });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && Array.isArray(j.data)) return j.data;
+      }
+    } catch {}
+    return [];
+  },
+
+  async updateMilkGroup(id, data): Promise<MilkGroupConfig> {
+    const res = await fetchWithTimeout(apiUrl(`/classification/milk-groups/${id}`), {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await parseErrorResponse(res, "Failed to update milk group"));
+    const j = await res.json();
+    if (!j.success || !j.data) throw new Error(j.message || "Failed to update milk group");
+    return j.data;
+  },
+
+  async assignAnimalMilkGroup(animalId, data): Promise<MilkGroupHistoryItem> {
+    const res = await fetchWithTimeout(apiUrl(`/classification/animals/${animalId}/milk-group`), {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await parseErrorResponse(res, "Failed to assign milk group"));
+    const j = await res.json();
+    if (!j.success || !j.data) throw new Error(j.message || "Failed to assign milk group");
+    return j.data;
+  },
+
+  async getMilkGroupHistory(animalId?: string): Promise<MilkGroupHistoryItem[]> {
+    try {
+      const url = apiUrl(`/classification/milk-group-history${animalId ? `?animalId=${animalId}` : ""}`);
+      const res = await fetchWithTimeout(url, { headers: getAuthHeaders() });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && Array.isArray(j.data)) return j.data;
+      }
+    } catch {}
+    return [];
+  },
+
+  async getReviewSettings(): Promise<{ reviewIntervalDays: number }> {
+    try {
+      const res = await fetchWithTimeout(apiUrl("/classification/review-settings"), { headers: getAuthHeaders() });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && j.data) return j.data;
+      }
+    } catch {}
+    return { reviewIntervalDays: 15 };
+  },
+
+  async updateReviewSettings(reviewIntervalDays: number): Promise<{ reviewIntervalDays: number }> {
+    const res = await fetchWithTimeout(apiUrl("/classification/review-settings"), {
+      method: "PUT",
+      headers: getAuthHeaders(),
+      body: JSON.stringify({ reviewIntervalDays }),
+    });
+    if (!res.ok) throw new Error(await parseErrorResponse(res, "Failed to update review interval"));
+    const j = await res.json();
+    if (!j.success || !j.data) throw new Error(j.message || "Failed to update review interval");
+    return j.data;
+  },
+
+  async getGroupReviews(status = "ALL"): Promise<GroupReviewOverview | null> {
+    try {
+      const res = await fetchWithTimeout(apiUrl(`/classification/reviews?status=${encodeURIComponent(status)}`), {
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && j.data) return j.data;
+      }
+    } catch {}
+    return null;
+  },
+
+  async completeGroupReview(animalId, data): Promise<any> {
+    const res = await fetchWithTimeout(apiUrl(`/classification/animals/${animalId}/review`), {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await parseErrorResponse(res, "Failed to complete group review"));
+    const j = await res.json();
+    if (!j.success || !j.data) throw new Error(j.message || "Failed to complete group review");
+    return j.data;
+  },
+
+  async getGrowthStages(): Promise<GrowthStageConfig[]> {
+    try {
+      const res = await fetchWithTimeout(apiUrl("/classification/growth-stages"), { headers: getAuthHeaders() });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && Array.isArray(j.data)) return j.data;
+      }
+    } catch {}
+    return [];
+  },
+
+  async saveGrowthStage(id, data): Promise<GrowthStageConfig> {
+    const url = id ? apiUrl(`/classification/growth-stages/${id}`) : apiUrl("/classification/growth-stages");
+    const res = await fetchWithTimeout(url, {
+      method: id ? "PUT" : "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await parseErrorResponse(res, "Failed to save growth stage"));
+    const j = await res.json();
+    if (!j.success || !j.data) throw new Error(j.message || "Failed to save growth stage");
+    return j.data;
+  },
+
+  async getAnimalGrowthOverview(animalId: string): Promise<AnimalGrowthOverview | null> {
+    try {
+      const res = await fetchWithTimeout(apiUrl(`/classification/animals/${animalId}/growth`), {
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && j.data) return j.data;
+      }
+    } catch {}
+    return null;
+  },
+
+  async recordAnimalWeight(animalId, data): Promise<any> {
+    const res = await fetchWithTimeout(apiUrl(`/classification/animals/${animalId}/weight`), {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await parseErrorResponse(res, "Failed to record animal weight"));
+    const j = await res.json();
+    if (!j.success || !j.data) throw new Error(j.message || "Failed to record animal weight");
+    return j.data;
+  },
+
+  async assignAnimalGrowthStage(animalId, data): Promise<any> {
+    const res = await fetchWithTimeout(apiUrl(`/classification/animals/${animalId}/growth-stage`), {
+      method: "POST",
+      headers: getAuthHeaders(),
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error(await parseErrorResponse(res, "Failed to assign growth stage"));
+    const j = await res.json();
+    if (!j.success || !j.data) throw new Error(j.message || "Failed to assign growth stage");
+    return j.data;
+  },
+
+  async getPerformanceOverview(params): Promise<PerformanceOverview | null> {
+    try {
+      const qs = new URLSearchParams();
+      if (params?.period) qs.set("period", params.period);
+      if (params?.filter) qs.set("filter", params.filter);
+      if (params?.search) qs.set("search", params.search);
+      const res = await fetchWithTimeout(apiUrl(`/classification/performance?${qs.toString()}`), {
+        headers: getAuthHeaders(),
+      });
+      if (res.ok) {
+        const j = await res.json();
+        if (j.success && j.data) return j.data;
+      }
+    } catch {}
+    return null;
   },
 };
 

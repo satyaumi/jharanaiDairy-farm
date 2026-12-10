@@ -68,6 +68,15 @@ public class AnimalDto {
     private String pregnancyConfirmedBy;
     private UUID activePregnancyId;
     private String gender;
+    private String assignedMilkGroupCode;
+    private String previousMilkGroupCode;
+    private LocalDate lastGroupReviewDate;
+    private LocalDate nextGroupReviewDate;
+    private String groupReviewStatus;
+    private UUID growthStageId;
+    private String growthStageName;
+    private BigDecimal previousWeightKg;
+    private LocalDate lastWeightDate;
     private String remarks;
 
     // Animal History details
@@ -181,6 +190,15 @@ public class AnimalDto {
                 .pregnancyConfirmedBy(animal.getPregnancyConfirmedBy())
                 .activePregnancyId(animal.getActivePregnancyId())
                 .gender(animal.getGender())
+                .assignedMilkGroupCode(animal.getAssignedMilkGroupCode())
+                .previousMilkGroupCode(animal.getPreviousMilkGroupCode())
+                .lastGroupReviewDate(animal.getLastGroupReviewDate())
+                .nextGroupReviewDate(animal.getNextGroupReviewDate())
+                .groupReviewStatus(animal.getGroupReviewStatus())
+                .growthStageId(animal.getGrowthStageId())
+                .growthStageName(animal.getGrowthStageName())
+                .previousWeightKg(animal.getPreviousWeightKg())
+                .lastWeightDate(animal.getLastWeightDate())
                 .remarks(animal.getRemarks())
                 .active(animal.isActive())
                 .createdAt(animal.getCreatedAt())

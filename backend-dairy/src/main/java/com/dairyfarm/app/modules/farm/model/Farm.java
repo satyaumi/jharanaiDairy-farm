@@ -43,6 +43,10 @@ public class Farm extends AuditableEntity {
     private String email;
 
     @Builder.Default
+    @Column(name = "group_review_interval_days", nullable = false)
+    private Integer groupReviewIntervalDays = 15;
+
+    @Builder.Default
     @Column(nullable = false)
     private boolean active = true;
 }
